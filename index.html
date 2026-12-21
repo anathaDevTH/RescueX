@@ -1,9 +1,37 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RescueX - EMS Tool & Scenario Simulator</title>
+    <title>RescueX - EMS Tool & Case Doc</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                    },
+                    colors: {
+                        ems: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            patient: '#ef4444',
+                            counter: '#f97316',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         :root {
             --primary: #1e3a8a;
@@ -23,7 +51,7 @@
 
         * { 
             box-sizing: border-box; 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            font-family: 'Kanit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -75,7 +103,7 @@
             text-align: center; 
             border: 1px solid var(--border);
         }
-        h2 { margin-top: 0; color: #60a5fa; font-size: 18px; margin-bottom: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        h2.rx-title { margin-top: 0; color: #60a5fa; font-size: 18px; margin-bottom: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
 
         /* Main Hub / Home Screen */
         .menu-grid {
@@ -149,9 +177,9 @@
         .status-slow { background-color: rgba(234, 88, 12, 0.2); color: #fb923c; border: 1px solid #ea580c; }
         .status-fast { background-color: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid #dc2626; }
 
-        /* Inputs */
-        label { font-weight: 700; display: block; margin-top: 10px; text-align: left; font-size: 12px; color: #cbd5e1; }
-        select, input[type="text"], input[type="number"], input[type="time"] { 
+        /* Inputs for RescueX tabs */
+        .rx-input-group label { font-weight: 700; display: block; margin-top: 10px; text-align: left; font-size: 12px; color: #cbd5e1; }
+        .rx-input-group select, .rx-input-group input[type="text"], .rx-input-group input[type="number"], .rx-input-group input[type="time"] { 
             width: 100%; padding: 10px; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--card-inner); color: white; font-weight: 600;
         }
         .score { font-size: 22px; font-weight: 900; color: #60a5fa; margin-top: 4px; }
@@ -166,46 +194,6 @@
         .fast-title { font-weight: 800; font-size: 14px; color: #f87171; }
         .fast-desc { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; margin-top: 2px; }
 
-        /* --- SCENARIO STYLES --- */
-        .scen-selector { display: flex; flex-direction: column; gap: 8px; }
-        .scen-card {
-            background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: left; cursor: pointer; transition: 0.2s;
-        }
-        .scen-card:active { transform: scale(0.98); border-color: var(--primary-light); }
-        .scen-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; margin-bottom: 4px; }
-        .tag-trauma { background: #991b1b; color: #fecaca; }
-        .tag-medical { background: #1e40af; color: #bfdbfe; }
-        .tag-endo { background: #854d0e; color: #fef08a; }
-
-        /* Vital Monitor Screen */
-        .vital-monitor {
-            background: var(--monitor-bg); border: 2px solid #334155; border-radius: 14px; padding: 10px; margin: 10px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-        }
-        .vital-box { background: rgba(255,255,255,0.03); border-radius: 8px; padding: 6px; text-align: center; }
-        .vital-lbl { font-size: 10px; font-weight: 700; color: #64748b; }
-        .vital-val { font-size: 18px; font-weight: 900; font-family: monospace; margin-top: 2px; }
-        .val-hr { color: #22c55e; }
-        .val-spo2 { color: #06b6d4; }
-        .val-bp { color: #eab308; }
-        .val-rr { color: #a855f7; }
-        .val-gcs { color: #3b82f6; }
-        .val-dtx { color: #f97316; }
-
-        .patient-box {
-            background: #1e293b; border-left: 4px solid var(--primary-light); border-radius: 8px; padding: 10px; text-align: left; font-size: 13px; margin-bottom: 10px;
-        }
-
-        .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
-        .action-btn {
-            background: #334155; border: 1px solid #475569; color: white; padding: 10px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 4px;
-        }
-        .action-btn:active { transform: scale(0.96); background: var(--primary-light); }
-        .action-btn.done { background: #065f46; border-color: #059669; color: #a7f3d0; }
-
-        .log-box {
-            background: #020617; border: 1px solid var(--border); border-radius: 10px; padding: 8px; height: 90px; overflow-y: auto; text-align: left; font-size: 11px; color: #94a3b8; font-family: monospace; margin-top: 10px;
-        }
-
         .watermark {
             text-align: center; margin-top: 16px; font-size: 11px; color: #64748b; font-weight: 700; letter-spacing: 0.5px;
         }
@@ -217,6 +205,13 @@
             backdrop-filter: blur(5px); z-index: 9999; opacity: 0; pointer-events: none; transition: all 0.4s ease;
         }
         .toast-popup.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* EMS Case Doc custom scrollbar & pulse */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .pulse-dot { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
     </style>
 </head>
 <body>
@@ -226,7 +221,7 @@
 <div class="main-container">
     <div class="app-header">
         <button class="tab-btn active" id="tabHomeBtn" onclick="showTab('home')">🏠 หน้าแรก</button>
-        <button class="tab-btn" id="tabScenBtn" onclick="showTab('scen')">🎮 สถานการณ์</button>
+        <button class="tab-btn" id="tabDocBtn" onclick="showTab('doc')">📋 บันทึกเคส</button>
         <button class="tab-btn" id="tabRRBtn" onclick="showTab('rr')">🫁 RR</button>
         <button class="tab-btn" id="tabGCSBtn" onclick="showTab('gcs')">🧠 GCS</button>
         <button class="tab-btn" id="tabMPBtn" onclick="showTab('mp')">💪 Motor</button>
@@ -235,13 +230,13 @@
 
     <!-- HOME TAB -->
     <div id="homeTab" class="card">
-        <h2>🚒 RescueX Emergency Tools</h2>
+        <h2 class="rx-title">🚒 RescueX Emergency Tools</h2>
 
         <div class="menu-grid">
-            <div class="menu-card highlight" onclick="showTab('scen')">
-                <div class="icon">🎮</div>
-                <div class="title">ซ้อมสถานการณ์</div>
-                <div class="desc">Scenario EMS จำลองเคส</div>
+            <div class="menu-card highlight" onclick="showTab('doc')">
+                <div class="icon">📋</div>
+                <div class="title">EMS Case Doc</div>
+                <div class="desc">บันทึกเคส / ปั๊มลายน้ำรูป</div>
             </div>
             <div class="menu-card" onclick="showTab('rr')">
                 <div class="icon">🫁</div>
@@ -266,65 +261,233 @@
         </div>
     </div>
 
-    <!-- SCENARIO TAB -->
-    <div id="scenTab" class="card" style="display: none;">
-        <h2>🎮 EMS Scenario Simulator</h2>
-
-        <!-- Selection Screen -->
-        <div id="scenSelectScreen">
-            <div class="section-label">เลือกสถานการณ์ที่ต้องการฝึก:</div>
-            <div class="scen-selector">
-                <div class="scen-card" onclick="startScenario(1)">
-                    <span class="scen-tag tag-trauma">TRAUMA / อุบัติเหตุ</span>
-                    <div style="font-weight: 800; font-size: 14px; color: #f8fafc;">มอเตอร์ไซค์ล้ม ขาซ้ายหักผิดรูป</div>
-                    <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">ผู้ป่วยชาย 25 ปี มีแผลเปิด Bleeding และขาซ้ายผิดรูป</div>
+    <!-- EMS CASE DOC TAB -->
+    <div id="docTab" class="rounded-[20px] overflow-hidden border border-slate-700 bg-slate-900 shadow-2xl" style="display: none;">
+        <!-- Header -->
+        <header class="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 text-left">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-500/20">
+                        <i class="fa-solid fa-kit-medical text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base font-bold leading-tight text-white">EMS Case Doc</h1>
+                        <p class="text-[11px] text-amber-400 font-medium leading-tight">มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</p>
+                    </div>
                 </div>
+                <button onclick="openResetModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-900/50 text-slate-300 hover:text-red-400 border border-slate-700 transition active:scale-95" title="ล้างข้อมูล / เริ่มเคสใหม่">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                </button>
+            </div>
 
-                <div class="scen-card" onclick="startScenario(2)">
-                    <span class="scen-tag tag-medical">MEDICAL / เจ็บป่วย</span>
-                    <div style="font-weight: 800; font-size: 14px; color: #f8fafc;">แน่นหน้าอก เหงื่อออก สงสัย STEMI</div>
-                    <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">ผู้ป่วยชาย 58 ปี แน่นร้าวไปไหล่ซ้าย หายใจลำบาก</div>
+            <!-- GPS & Location Bar -->
+            <div class="mt-3 bg-slate-900/90 rounded-xl p-2.5 border border-slate-700/80">
+                <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <span id="gps-indicator" class="w-2 h-2 rounded-full bg-yellow-500 pulse-dot"></span>
+                        <span id="gps-status-text" class="text-slate-300 font-medium">กำลังดึงพิกัด GPS...</span>
+                    </div>
+                    <button onclick="fetchLocation()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-400 border border-slate-700 flex items-center gap-1 active:scale-95 transition">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>อัปเดตพิกัด</span>
+                    </button>
                 </div>
+                <div class="relative">
+                    <i class="fa-solid fa-location-dot text-red-400 absolute left-2.5 top-2.5 text-xs"></i>
+                    <input id="location-input" type="text" placeholder="ระบุสถานที่เกิดเหตุ (แก้ไขได้เอง)"
+                        class="w-full bg-slate-950 border border-slate-700 rounded-lg pl-7 pr-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+                </div>
+                <p id="coord-display" class="text-[10px] text-slate-500 mt-1 text-right font-mono"></p>
+            </div>
+        </header>
 
-                <div class="scen-card" onclick="startScenario(3)">
-                    <span class="scen-tag tag-endo">ENDOCRINE / เบาหวาน</span>
-                    <div style="font-size: 14px; font-weight: 800; color: #f8fafc;">หมดสติ ซึม ตัวเย็น (Hypoglycemia)</div>
-                    <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">ผู้ป่วยหญิง 65 ปี ปลูกไม่ค่อยตื่น เหงื่อท่วมตัว</div>
-                </div>
+        <!-- Sub Tabs (Patient / Counterparty) -->
+        <div class="px-4 pt-3 pb-2 bg-slate-900">
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl border border-slate-800">
+                <button id="tab-patient" onclick="switchDocTab('patient')"
+                    class="py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-lg shadow-red-600/30">
+                    <i class="fa-solid fa-user-injured"></i>
+                    <span>ผู้บาดเจ็บ</span>
+                </button>
+                <button id="tab-counter" onclick="switchDocTab('counter')"
+                    class="py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-car-burst"></i>
+                    <span>คู่กรณี</span>
+                </button>
             </div>
         </div>
 
-        <!-- Gameplay Screen -->
-        <div id="scenPlayScreen" style="display: none;">
-            <div class="patient-box" id="scenDesc">รับแจ้งเหตุ...</div>
+        <!-- Content Area -->
+        <main class="px-4 pb-6 space-y-4 text-left">
 
-            <!-- Vital Monitor -->
-            <div class="vital-monitor">
-                <div class="vital-box"><div class="vital-lbl">HR (bpm)</div><div class="vital-val val-hr" id="v_hr">--</div></div>
-                <div class="vital-box"><div class="vital-lbl">SpO2 (%)</div><div class="vital-val val-spo2" id="v_spo2">--</div></div>
-                <div class="vital-box"><div class="vital-lbl">BP (mmHg)</div><div class="vital-val val-bp" id="v_bp">--/--</div></div>
-                <div class="vital-box"><div class="vital-lbl">RR (/min)</div><div class="vital-val val-rr" id="v_rr">--</div></div>
-                <div class="vital-box"><div class="vital-lbl">GCS</div><div class="vital-val val-gcs" id="v_gcs">--</div></div>
-                <div class="vital-box"><div class="vital-lbl">DTX (mg/dL)</div><div class="vital-val val-dtx" id="v_dtx">--</div></div>
+            <!-- ================= หมวดผู้บาดเจ็บ (Patient) ================= -->
+            <section id="section-patient" class="space-y-4">
+                
+                <!-- เบอร์โทรผู้บาดเจ็บ -->
+                <div class="bg-slate-800/80 border border-red-500/30 rounded-2xl p-3 shadow-lg">
+                    <label for="p-phone" class="text-xs font-semibold text-red-400 flex items-center gap-1.5 mb-2">
+                        <i class="fa-solid fa-phone"></i> เบอร์โทรผู้บาดเจ็บ
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="p-phone" type="tel" inputmode="tel" placeholder="เช่น 081-234-5678"
+                            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition">
+                        <button onclick="copyPhone('p-phone')" class="p-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-600 active:scale-95 transition" title="คัดลอกเบอร์">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <button onclick="callPhone('p-phone')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition" title="โทรออก">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI OCR Card สำหรับผู้บาดเจ็บ -->
+                <div id="ocr-result-patient" class="hidden bg-slate-800/80 border border-red-500/40 rounded-2xl p-3.5 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-semibold text-red-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i> ข้อมูลบัตร ปชช. (ผู้บาดเจ็บ)
+                        </h3>
+                        <button onclick="copySummary('patient')" class="text-[11px] bg-red-600 hover:bg-red-500 text-white px-2.5 py-1 rounded-lg flex items-center gap-1 active:scale-95 transition">
+                            <i class="fa-regular fa-copy"></i> คัดลอกสรุปเคส
+                        </button>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">ชื่อ-นามสกุล</span>
+                                <span id="p-name" class="text-white font-medium">-</span>
+                            </div>
+                            <button onclick="copyTextById('p-name')" class="p-1.5 text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">เลขประจำตัวประชาชน</span>
+                                <span id="p-idcard" class="text-amber-300 font-mono font-semibold text-sm tracking-wide">-</span>
+                            </div>
+                            <button onclick="copyTextById('p-idcard')" class="px-2 py-1 bg-slate-800 rounded text-amber-300 hover:bg-slate-700 text-[11px]"><i class="fa-regular fa-copy"></i> ก๊อปปี้</button>
+                        </div>
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">วัน/เดือน/ปีเกิด (อายุ)</span>
+                                <span id="p-dob" class="text-white font-medium">-</span>
+                            </div>
+                            <button onclick="copyTextById('p-dob')" class="p-1.5 text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex gap-2">
+                        <a href="https://eservices.nhso.go.th/eServices/mobile/login.xhtml" target="_blank" rel="noopener noreferrer"
+                            class="flex-1 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-hospital-user"></i> เช็กสิทธิ สปสช.
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Photo Slots Grid -->
+                <div class="space-y-3" id="slots-patient"></div>
+
+                <!-- Export Buttons -->
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="downloadAllImages('patient')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold text-sm shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <i class="fa-solid fa-images text-base"></i>
+                        <span>บันทึกรูปผู้บาดเจ็บทั้งหมดแยกไฟล์</span>
+                    </button>
+                    <button onclick="downloadAllImages('all')" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <i class="fa-solid fa-cloud-arrow-down text-base"></i>
+                        <span>บันทึกรูปทั้งหมดทุกหมวด (แยกไฟล์)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= หมวดคู่กรณี (Counterparty) ================= -->
+            <section id="section-counter" class="hidden space-y-4">
+                
+                <!-- เบอร์โทรคู่กรณี -->
+                <div class="bg-slate-800/80 border border-orange-500/30 rounded-2xl p-3 shadow-lg">
+                    <label for="c-phone" class="text-xs font-semibold text-orange-400 flex items-center gap-1.5 mb-2">
+                        <i class="fa-solid fa-phone"></i> เบอร์โทรคู่กรณี
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="c-phone" type="tel" inputmode="tel" placeholder="เช่น 089-876-5432"
+                            class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition">
+                        <button onclick="copyPhone('c-phone')" class="p-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-600 active:scale-95 transition" title="คัดลอกเบอร์">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                        <button onclick="callPhone('c-phone')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition" title="โทรออก">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI OCR Card สำหรับคู่กรณี -->
+                <div id="ocr-result-counter" class="hidden bg-slate-800/80 border border-orange-500/40 rounded-2xl p-3.5 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-semibold text-orange-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i> ข้อมูลบัตร ปชช. (คู่กรณี)
+                        </h3>
+                        <button onclick="copySummary('counter')" class="text-[11px] bg-orange-600 hover:bg-orange-500 text-white px-2.5 py-1 rounded-lg flex items-center gap-1 active:scale-95 transition">
+                            <i class="fa-regular fa-copy"></i> คัดลอกสรุปเคส
+                        </button>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">ชื่อ-นามสกุล</span>
+                                <span id="c-name" class="text-white font-medium">-</span>
+                            </div>
+                            <button onclick="copyTextById('c-name')" class="p-1.5 text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">เลขประจำตัวประชาชน</span>
+                                <span id="c-idcard" class="text-amber-300 font-mono font-semibold text-sm tracking-wide">-</span>
+                            </div>
+                            <button onclick="copyTextById('c-idcard')" class="px-2 py-1 bg-slate-800 rounded text-amber-300 hover:bg-slate-700 text-[11px]"><i class="fa-regular fa-copy"></i> ก๊อปปี้</button>
+                        </div>
+                        <div class="bg-slate-950/70 p-2 rounded-lg flex justify-between items-center border border-slate-700/60">
+                            <div>
+                                <span class="text-slate-400 block text-[10px]">วัน/เดือน/ปีเกิด (อายุ)</span>
+                                <span id="c-dob" class="text-white font-medium">-</span>
+                            </div>
+                            <button onclick="copyTextById('c-dob')" class="p-1.5 text-slate-400 hover:text-white"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex gap-2">
+                        <a href="https://eservices.nhso.go.th/eServices/mobile/login.xhtml" target="_blank" rel="noopener noreferrer"
+                            class="flex-1 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-hospital-user"></i> เช็กสิทธิ สปสช.
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Photo Slots Grid -->
+                <div class="space-y-3" id="slots-counter"></div>
+
+                <!-- Export Buttons -->
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="downloadAllImages('counter')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-semibold text-sm shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <i class="fa-solid fa-images text-base"></i>
+                        <span>บันทึกรูปคู่กรณีทั้งหมดแยกไฟล์</span>
+                    </button>
+                    <button onclick="downloadAllImages('all')" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+                        <i class="fa-solid fa-cloud-arrow-down text-base"></i>
+                        <span>บันทึกรูปทั้งหมดทุกหมวด (แยกไฟล์)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- PDPA Badge -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex items-start gap-2.5 text-[11px] text-slate-400">
+                <i class="fa-solid fa-shield-halved text-emerald-400 mt-0.5 text-sm"></i>
+                <p>ระบบประมวลผลภาพและลายน้ำบนเครื่องของคุณ 100% <span class="text-slate-300 font-medium">ไม่มีการบันทึกภาพลงเซิร์ฟเวอร์สาธารณะ</span> เมื่อเสร็จงานกดปุ่มถังขยะด้านบนเพื่อล้างข้อมูลทันที</p>
             </div>
+        </main>
 
-            <div class="section-label">เลือกอุปกรณ์ / การปฐมพยาบาล:</div>
-            <div class="action-grid" id="actionBtnContainer">
-                <!-- Action Buttons will be rendered here -->
-            </div>
-
-            <div class="log-box" id="scenLog">--- เริ่มต้นการปฏิบัติการ ---</div>
-
-            <div style="display: flex; gap: 8px; margin-top: 10px;">
-                <button class="reset-btn" style="flex: 1; margin: 0;" onclick="quitScenario()">↩ ออก</button>
-                <button class="start-btn" style="flex: 2; margin: 0; background: var(--accent-red);" onclick="finishScenario()">🚑 ส่งโรงพยาบาล</button>
-            </div>
-        </div>
+        <!-- Hidden Input for File/Camera Upload -->
+        <input type="file" id="global-file-input" accept="image/*" capture="environment" class="hidden">
     </div>
 
     <!-- RR TAB -->
     <div id="rrTab" class="card" style="display: none;">
-        <h2>🫁 อัตราการหายใจ (RR Counter)</h2>
+        <h2 class="rx-title">🫁 อัตราการหายใจ (RR Counter)</h2>
         
         <div class="section-label">กลุ่มผู้ป่วย:</div>
         <div class="btn-group">
@@ -361,8 +524,8 @@
     </div>
 
     <!-- GCS TAB -->
-    <div id="gcsTab" class="card" style="display: none;">
-        <h2>🧠 EVM / GCS Calculator</h2>
+    <div id="gcsTab" class="card rx-input-group" style="display: none;">
+        <h2 class="rx-title">🧠 EVM / GCS Calculator</h2>
 
         <label>ชื่อผู้ป่วย / รหัสเคส (ถ้ามี):</label>
         <input type="text" id="patientName" placeholder="ระบุชื่อหรือรหัสเคส" oninput="updateResult()">
@@ -422,8 +585,8 @@
     </div>
 
     <!-- MOTOR POWER TAB -->
-    <div id="mpTab" class="card" style="display: none;">
-        <h2>💪 Motor Power Evaluation</h2>
+    <div id="mpTab" class="card rx-input-group" style="display: none;">
+        <h2 class="rx-title">💪 Motor Power Evaluation</h2>
 
         <div class="mp-grid">
             <div>
@@ -487,8 +650,8 @@
     </div>
 
     <!-- FAST TAB -->
-    <div id="fastTab" class="card" style="display: none;">
-        <h2>⚡ FAST Stroke Screening</h2>
+    <div id="fastTab" class="card rx-input-group" style="display: none;">
+        <h2 class="rx-title">⚡ FAST Stroke Screening</h2>
 
         <div class="fast-item">
             <div class="fast-title">F - Face Drooping (หน้าเบี้ยว/มุมปากตก)</div>
@@ -534,7 +697,51 @@
         <button class="btn-copy" id="copyFastBtn" style="background: var(--accent-red);" onclick="copyFastResult()">🚨 ก๊อปปี้รายงาน FAST</button>
     </div>
 
-    <div class="watermark">RescueX Emergency System v2.0</div>
+    <div class="watermark">RescueX Emergency System v2.0 • มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</div>
+</div>
+
+<!-- Modal แสดงแผ่นสรุป (Summary Sheet Preview) -->
+<div id="summary-modal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm hidden flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">แผ่นสรุปพร้อมบันทึก</h3>
+            <button onclick="closeModal('summary-modal')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="p-3 overflow-y-auto flex-1 flex items-center justify-center bg-slate-950">
+            <img id="summary-preview-img" src="" alt="Summary Sheet" class="w-full h-auto rounded-lg shadow-md border border-slate-800">
+        </div>
+        <div class="p-3 border-t border-slate-800 flex flex-col gap-2">
+            <p class="text-[11px] text-center text-slate-400">บน iPhone: กดค้างที่รูปด้านบนแล้วเลือก "บันทึกไปยังแอปรูปภาพ" หรือกดปุ่มด้านล่าง</p>
+            <a id="summary-download-btn" download="EMS-Summary.jpg" href="#"
+                class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>ดาวน์โหลดแผ่นสรุป</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal ยืนยันล้างข้อมูล (Reset) -->
+<div id="reset-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-5 text-center shadow-2xl">
+        <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="text-base font-bold text-white mb-1">เริ่มเคสใหม่ / ล้างข้อมูล?</h3>
+        <p class="text-xs text-slate-400 mb-4">รูปภาพและข้อมูลบัตรประชาชนทั้งหมดในหน้าจอนี้จะถูกลบออกทันที (PDPA)</p>
+        <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="closeModal('reset-modal')" class="py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-medium hover:bg-slate-700">ยกเลิก</button>
+            <button onclick="resetAllData()" class="py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-500">ล้างข้อมูล</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification (EMS Case Doc) -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg">คัดลอกสำเร็จ</span>
 </div>
 
 <script>
@@ -542,12 +749,18 @@
         const toast = document.getElementById('toastPopup');
         toast.classList.add('show');
         setTimeout(() => { toast.classList.remove('show'); }, 2500);
+
+        // Initialize EMS Case Doc
+        renderSlots('patient');
+        renderSlots('counter');
+        fetchLocation();
+        document.getElementById('global-file-input').addEventListener('change', handleFileSelected);
     };
 
-    // --- Navigation ---
+    // --- Main Navigation ---
     function showTab(tab) {
         document.getElementById('homeTab').style.display = tab === 'home' ? 'block' : 'none';
-        document.getElementById('scenTab').style.display = tab === 'scen' ? 'block' : 'none';
+        document.getElementById('docTab').style.display = tab === 'doc' ? 'block' : 'none';
         document.getElementById('rrTab').style.display = tab === 'rr' ? 'block' : 'none';
         document.getElementById('gcsTab').style.display = tab === 'gcs' ? 'block' : 'none';
         document.getElementById('mpTab').style.display = tab === 'mp' ? 'block' : 'none';
@@ -555,137 +768,405 @@
         
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
         if(tab === 'home') document.getElementById('tabHomeBtn').classList.add('active');
-        if(tab === 'scen') document.getElementById('tabScenBtn').classList.add('active');
+        if(tab === 'doc') document.getElementById('tabDocBtn').classList.add('active');
         if(tab === 'rr') document.getElementById('tabRRBtn').classList.add('active');
         if(tab === 'gcs') document.getElementById('tabGCSBtn').classList.add('active');
         if(tab === 'mp') document.getElementById('tabMPBtn').classList.add('active');
         if(tab === 'fast') document.getElementById('tabFastBtn').classList.add('active');
     }
 
-    // --- SCENARIO LOGIC ---
-    let currentScen = 0;
-    let scenActionsDone = [];
-
-    const scenarios = {
-        1: {
-            title: "อุบัติเหตุ มอเตอร์ไซค์ล้ม ขาซ้ายหักผิดรูป",
-            desc: "🚨 รับแจ้งมอเตอร์ไซค์ชนป้ายข้างทาง ผู้ป่วยชาย 25 ปี นอนร้องโอดครวญ ขาซ้ายผิดรูป มีแผลเปิด Bleeding ที่หน้าแข้ง",
-            vitals: { hr: 110, spo2: 96, bp: "110/70", rr: 24, gcs: 15, dtx: 105 },
-            actions: [
-                { id: "pulse", label: "📈 วัด Pulse Oximeter", log: "ติด Pulse Oximeter: ค่า SpO2 = 96%, HR = 110 bpm" },
-                { id: "bp", label: "🩺 วัดความดัน BP", log: "วัดความดันได้ 110/70 mmHg" },
-                { id: "collar", label: "🦴 ใส่ C-Collar", log: "ใส่ C-Collar ประคองกระดูกคอเรียบร้อย" },
-                { id: "bandage", label: "🩹 ปิดแผลห้ามเลือด (EB)", log: "ใช้ผ้าก๊อซและ Elastic Bandage พันห้ามเลือดที่ขาซ้าย" },
-                { id: "splint", label: "🪵 ดามขา (Rigid Splint)", log: "เอาไม้ดามดามขาซ้าย ยึดข้อบนและข้อล่างเรียบร้อย" },
-                { id: "lsb", label: "🛹 ขึ้นกระดาน LSB", log: "Log roll และยึดตัวผู้ป่วยบน Long Spinal Board พร้อมสายรัด" }
-            ],
-            checkScore: () => {
-                let score = 0;
-                if(scenActionsDone.includes("collar")) score += 25;
-                if(scenActionsDone.includes("bandage")) score += 25;
-                if(scenActionsDone.includes("splint")) score += 25;
-                if(scenActionsDone.includes("lsb")) score += 25;
-                return { score, feedback: score === 100 ? "ยอดเยี่ยม! ดามขา ป้องกันคอ และยึด LSB ได้ถูกต้องตามมาตรฐาน BLS Trauma" : "ควรเน้นการดามขาและเซฟกระดูกคอให้ครบถ้วนก่อนเคลื่อนย้าย" };
-            }
-        },
-        2: {
-            title: "ผู้ป่วยแน่นหน้าอก เหงื่อออก สงสัย STEMI",
-            desc: "🚨 ชาย 58 ปี แน่นหน้าอกปวดร้าวไปไหล่ซ้าย เป็นมา 30 นาที เหงื่อแตก ตัวเย็น หายใจติดขัด",
-            vitals: { hr: 98, spo2: 91, bp: "145/90", rr: 22, gcs: 15, dtx: 130 },
-            actions: [
-                { id: "ox", label: "🌬️ ให้ O2 Cannula/Mask", log: "ให้ออกซิเจน Mask with Bag 10 LPM -> ค่า SpO2 ขึ้นเป็น 99%", effect: () => { updateVital('spo2', 99); } },
-                { id: "pulse", label: "📈 วัด Pulse Oximeter", log: "ติด Pulse Oximeter: SpO2 = 91%, HR = 98 bpm" },
-                { id: "bp", label: "🩺 วัด BP ทั้ง 2 ข้าง", log: "BP ข้างขวา 145/90 mmHg, ข้างซ้าย 142/88 mmHg" },
-                { id: "ekg", label: "⚡ ติดสายประเมิน EKG", log: "พบ ST-elevation สงสัยภาวะกล้ามเนื้อหัวใจขาดเลือดด่วน!" },
-                { id: "semi", label: "🛏️ จัดท่านอนศีรษะสูง", log: "จัดท่านอน Semi-Fowler's position เพื่อให้หายใจสะดวกขึ้น" }
-            ],
-            checkScore: () => {
-                let score = 0;
-                if(scenActionsDone.includes("ox")) score += 40;
-                if(scenActionsDone.includes("ekg")) score += 30;
-                if(scenActionsDone.includes("semi")) score += 30;
-                return { score, feedback: score >= 70 ? "ดีมาก! ให้ O2 เพิ่ม Sat และรีบประเมินหัวใจเพื่อนำส่งโรงพยาบาลที่มีศูนย์หัวใจ" : "ผู้ป่วย SpO2 ต่ำ ต้องรีบให้ออกซิเจนและจัดท่านอนศีรษะสูง" };
-            }
-        },
-        3: {
-            title: "ผู้ป่วยซึม หมดสติ ตัวเย็น (Hypoglycemia)",
-            desc: "🚨 หญิง 65 ปี มีประวัติเบาหวาน ญาติพบว่าปลุกไม่ค่อยตื่น เรียกตอบสนองช้า เหงื่อท่วมตัว",
-            vitals: { hr: 105, spo2: 95, bp: "100/60", rr: 18, gcs: 10, dtx: 38 },
-            actions: [
-                { id: "dtx", label: "🩸 เจาะวัด DTX (น้ำตาล)", log: "เจาะน้ำตาลปลายนิ้ว DTX = 38 mg/dL (ภาวะน้ำตาลในเลือดต่ำขั้นรุนแรง!)" },
-                { id: "gcs", label: "🧠 ประเมิน GCS", log: "ประเมิน GCS ได้ E3 V3 M4 = 10 คะแนน" },
-                { id: "airway", label: "🫁 จัดท่าเปิดทางเดินหายใจ", log: "จัดท่า Head Tilt-Chin Lift ป้องกันลิ้นตกอุดทางเดินหายใจ" },
-                { id: "ox", label: "🌬️ ให้ O2 Cannula", log: "ให้ Oxygen Cannula 3 LPM พยุงการหายใจ" }
-            ],
-            checkScore: () => {
-                let score = 0;
-                if(scenActionsDone.includes("dtx")) score += 50;
-                if(scenActionsDone.includes("airway")) score += 50;
-                return { score, feedback: score === 100 ? "ถูกต้อง! ตรวจพบ Hypoglycemia ได้รวดเร็วและดูแลทางเดินหายใจได้ปลอดภัย" : "เคสซึมเบาหวาน สิ่งสำคัญที่สุดคือการเจาะ DTX วัดระดับน้ำตาล" };
-            }
-        }
+    // ==========================================
+    // EMS CASE DOC CONFIGURATION & STATE
+    // ==========================================
+    const UNIT_NAME = "มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม";
+    
+    const SLOT_CONFIG = {
+        patient: [
+            { id: 'p_id', label: 'รูปบัตรประชาชน', badge: '[ผู้บาดเจ็บ - บัตร ปชช.]', icon: 'fa-id-card', isIdCard: true },
+            { id: 'p_act', label: 'รูป พ.ร.บ. / เอกสารสิทธิ', badge: '[ผู้บาดเจ็บ - พ.ร.บ./สิทธิ]', icon: 'fa-file-shield', isIdCard: false },
+            { id: 'p_front', label: 'รูปรถ (ด้านหน้า)', badge: '[ผู้บาดเจ็บ - รถหน้า]', icon: 'fa-car-side', isIdCard: false },
+            { id: 'p_back', label: 'รูปรถ (ด้านหลัง)', badge: '[ผู้บาดเจ็บ - รถหลัง]', icon: 'fa-car-rear', isIdCard: false },
+            { id: 'p_damage', label: 'รูปความเสียหาย / อาการบาดเจ็บ', badge: '[ผู้บาดเจ็บ - อาการ/เสียหาย]', icon: 'fa-band-aid', isIdCard: false }
+        ],
+        counter: [
+            { id: 'c_id', label: 'รูปบัตรประชาชน', badge: '[คู่กรณี - บัตร ปชช.]', icon: 'fa-id-card', isIdCard: true },
+            { id: 'c_act', label: 'รูป พ.ร.บ. / เอกสารสิทธิ', badge: '[คู่กรณี - พ.ร.บ./สิทธิ]', icon: 'fa-file-shield', isIdCard: false },
+            { id: 'c_front', label: 'รูปรถ (ด้านหน้า)', badge: '[คู่กรณี - รถหน้า]', icon: 'fa-car-side', isIdCard: false },
+            { id: 'c_back', label: 'รูปรถ (ด้านหลัง)', badge: '[คู่กรณี - รถหลัง]', icon: 'fa-car-rear', isIdCard: false },
+            { id: 'c_damage', label: 'รูปความเสียหาย / อาการบาดเจ็บ', badge: '[คู่กรณี - อาการ/เสียหาย]', icon: 'fa-car-burst', isIdCard: false }
+        ]
     };
 
-    function startScenario(scenId) {
-        currentScen = scenId;
-        scenActionsDone = [];
-        let data = scenarios[scenId];
+    let appState = {
+        coords: null,
+        address: '',
+        images: {},
+        ocr: {
+            patient: { name: '', idCard: '', dob: '' },
+            counter: { name: '', idCard: '', dob: '' }
+        },
+        activeSlotId: null
+    };
 
-        document.getElementById('scenSelectScreen').style.display = 'none';
-        document.getElementById('scenPlayScreen').style.display = 'block';
+    function switchDocTab(tab) {
+        const pSec = document.getElementById('section-patient');
+        const cSec = document.getElementById('section-counter');
+        const pBtn = document.getElementById('tab-patient');
+        const cBtn = document.getElementById('tab-counter');
 
-        document.getElementById('scenDesc').innerText = data.desc;
-        document.getElementById('scenLog').innerText = `[00:00] เริ่มต้นเคส: ${data.title}\n`;
+        if (tab === 'patient') {
+            pSec.classList.remove('hidden');
+            cSec.classList.add('hidden');
+            pBtn.className = "py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-red-600 text-white shadow-lg shadow-red-600/30";
+            cBtn.className = "py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white";
+        } else {
+            cSec.classList.remove('hidden');
+            pSec.classList.add('hidden');
+            cBtn.className = "py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-orange-600 text-white shadow-lg shadow-orange-600/30";
+            pBtn.className = "py-2.5 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-white";
+        }
+    }
 
-        // Load Vitals
-        updateVital('hr', data.vitals.hr);
-        updateVital('spo2', data.vitals.spo2);
-        updateVital('bp', data.vitals.bp);
-        updateVital('rr', data.vitals.rr);
-        updateVital('gcs', data.vitals.gcs);
-        updateVital('dtx', data.vitals.dtx);
+    function renderSlots(category) {
+        const container = document.getElementById(`slots-${category}`);
+        const isPatient = category === 'patient';
+        const borderTheme = isPatient ? 'border-red-500/30' : 'border-orange-500/30';
+        const accentText = isPatient ? 'text-red-400' : 'text-orange-400';
+        const btnBg = isPatient ? 'bg-red-600/20 text-red-300 border-red-500/40' : 'bg-orange-600/20 text-orange-300 border-orange-500/40';
 
-        // Render Action Buttons
-        let container = document.getElementById('actionBtnContainer');
-        container.innerHTML = '';
-        data.actions.forEach(act => {
-            let btn = document.createElement('button');
-            btn.className = 'action-btn';
-            btn.id = `btn_act_${act.id}`;
-            btn.innerText = act.label;
-            btn.onclick = () => doAction(act);
-            container.appendChild(btn);
+        container.innerHTML = SLOT_CONFIG[category].map(slot => {
+            const imgData = appState.images[slot.id];
+            return `
+            <div class="bg-slate-800/70 rounded-2xl p-3 border ${imgData ? borderTheme : 'border-slate-700/80'} transition-all">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center ${accentText}">
+                            <i class="fa-solid ${slot.icon} text-xs"></i>
+                        </div>
+                        <span class="text-sm font-medium text-white">${slot.label}</span>
+                    </div>
+                    ${imgData ? `
+                    <button onclick="removeImage('${slot.id}', '${category}')" class="text-xs text-slate-400 hover:text-red-400 p-1">
+                        <i class="fa-solid fa-xmark"></i> ลบ
+                    </button>` : ''}
+                </div>
+
+                ${imgData ? `
+                    <div class="space-y-2.5">
+                        <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-black">
+                            <img src="${imgData.dataUrl}" class="w-full h-auto max-h-64 object-contain mx-auto">
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="triggerUpload('${slot.id}')" class="flex-1 py-2 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-camera"></i> ถ่ายใหม่
+                            </button>
+                            <a href="${imgData.dataUrl}" download="${slot.badge.replace(/[\[\]\s\/]/g,'_')}.jpg" class="flex-1 py-2 px-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-medium flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-download"></i> เซฟรูปนี้
+                            </a>
+                            <button onclick="shareSingleImage('${slot.id}', '${slot.badge}')" class="py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium flex items-center justify-center gap-1 active:scale-95 transition" title="แชร์ / บันทึกลง iPhone">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
+                            ${slot.isIdCard ? `
+                            <button id="btn-ocr-${slot.id}" onclick="runAIOCR('${slot.id}', '${category}')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-lg shadow-purple-600/20 active:scale-95 transition">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI อ่านข้อมูลบัตรประชาชน
+                            </button>` : ''}
+                        </div>
+                    </div>
+                ` : `
+                    <button onclick="triggerUpload('${slot.id}')" class="w-full py-6 border-2 border-dashed border-slate-600 hover:border-slate-400 rounded-xl bg-slate-900/60 hover:bg-slate-900 flex flex-col items-center justify-center gap-1.5 text-slate-400 hover:text-white transition active:scale-[0.98]">
+                        <i class="fa-solid fa-camera text-xl"></i>
+                        <span class="text-xs font-medium">แตะเพื่อถ่ายรูป / เลือกจากคลังภาพ</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full border ${btnBg}">ปั๊มลายน้ำอัตโนมัติ</span>
+                    </button>
+                `}
+            </div>
+            `;
+        }).join('');
+    }
+
+    function triggerUpload(slotId) {
+        appState.activeSlotId = slotId;
+        const input = document.getElementById('global-file-input');
+        input.value = '';
+        input.click();
+    }
+
+    function removeImage(slotId, category) {
+        delete appState.images[slotId];
+        renderSlots(category);
+        showToast("ลบรูปภาพแล้ว", "success");
+    }
+
+    function fetchLocation() {
+        const indicator = document.getElementById('gps-indicator');
+        const statusText = document.getElementById('gps-status-text');
+        const coordDisplay = document.getElementById('coord-display');
+
+        if (!navigator.geolocation) {
+            indicator.className = "w-2 h-2 rounded-full bg-red-500";
+            statusText.textContent = "อุปกรณ์ไม่รองรับ GPS";
+            return;
+        }
+
+        indicator.className = "w-2 h-2 rounded-full bg-yellow-500 pulse-dot";
+        statusText.textContent = "กำลังดึงพิกัด GPS...";
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lng = pos.coords.longitude.toFixed(6);
+                appState.coords = { lat, lng };
+                indicator.className = "w-2 h-2 rounded-full bg-emerald-500";
+                statusText.textContent = "ได้พิกัด GPS แล้ว";
+                coordDisplay.textContent = `${lat}, ${lng}`;
+                const locInput = document.getElementById('location-input');
+                if (!locInput.value.trim()) {
+                    locInput.value = `พิกัด ${lat}, ${lng}`;
+                }
+            },
+            () => {
+                indicator.className = "w-2 h-2 rounded-full bg-red-500";
+                statusText.textContent = "ไม่สามารถดึงพิกัดได้";
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    }
+
+    async function handleFileSelected(event) {
+        const file = event.target.files[0];
+        const slotId = appState.activeSlotId;
+        if (!file || !slotId) return;
+
+        const category = slotId.startsWith('p_') ? 'patient' : 'counter';
+        const slot = SLOT_CONFIG[category].find(s => s.id === slotId);
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            const img = await loadImage(e.target.result);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const maxW = 1280;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Watermark bar
+            const barH = Math.max(90, Math.round(h * 0.12));
+            ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+            ctx.fillRect(0, h - barH, w, barH);
+
+            const fontSize = Math.max(16, Math.round(w * 0.025));
+            ctx.font = `600 ${fontSize}px Kanit, sans-serif`;
+            ctx.fillStyle = "#f8fafc";
+            const pad = Math.round(w * 0.025);
+            const locText = document.getElementById('location-input').value.trim() || "ไม่ระบุสถานที่";
+            const line1 = `${slot.badge}  ${getThaiDateTime()}`;
+            const line2 = truncateText(ctx, `📍 ${locText}  |  ${UNIT_NAME}`, w - pad * 2);
+
+            ctx.fillText(line1, pad, h - barH + fontSize * 1.4);
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = `500 ${Math.max(13, Math.round(fontSize * 0.85))}px Kanit, sans-serif`;
+            ctx.fillText(line2, pad, h - barH + fontSize * 2.8);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            appState.images[slotId] = {
+                dataUrl,
+                timestamp: getThaiDateTime()
+            };
+            renderSlots(category);
+            showToast("บันทึกรูปพร้อมลายน้ำแล้ว", "success");
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function runAIOCR(slotId, category) {
+        const card = document.getElementById(`ocr-result-${category}`);
+        card.classList.remove('hidden');
+        showToast("เชื่อมต่อ API เพื่อใช้งาน AI OCR อัตโนมัติ", "error");
+    }
+
+    function downloadAllImages(scope) {
+        let targets = [];
+        if (scope === 'patient' || scope === 'all') {
+            SLOT_CONFIG.patient.forEach(s => {
+                if (appState.images[s.id]) targets.push({ slot: s, img: appState.images[s.id] });
+            });
+        }
+        if (scope === 'counter' || scope === 'all') {
+            SLOT_CONFIG.counter.forEach(s => {
+                if (appState.images[s.id]) targets.push({ slot: s, img: appState.images[s.id] });
+            });
+        }
+
+        if (targets.length === 0) {
+            showToast("ยังไม่มีรูปภาพให้บันทึกในหมวดนี้", "error");
+            return;
+        }
+
+        showToast(`กำลังเริ่มบันทึกรูปภาพ ${targets.length} ไฟล์...`, "success");
+
+        targets.forEach((item, index) => {
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.href = item.img.dataUrl;
+                const cleanName = item.slot.badge.replace(/[\[\]\s\/]/g, '_');
+                link.download = `${cleanName}_${Date.now()}.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }, index * 600);
         });
     }
 
-    function doAction(act) {
-        if (scenActionsDone.includes(act.id)) return;
-        scenActionsDone.push(act.id);
+    async function shareSingleImage(slotId, badge) {
+        const imgObj = appState.images[slotId];
+        if (!imgObj) return;
 
-        let btn = document.getElementById(`btn_act_${act.id}`);
-        btn.classList.add('done');
-        btn.innerText = "✓ " + btn.innerText;
+        try {
+            const res = await fetch(imgObj.dataUrl);
+            const blob = await res.blob();
+            const fileName = `${badge.replace(/[\[\]\s\/]/g, '_')}.jpg`;
+            const file = new File([blob], fileName, { type: 'image/jpeg' });
 
-        let logBox = document.getElementById('scenLog');
-        logBox.innerText += `> ${act.log}\n`;
-        logBox.scrollTop = logBox.scrollHeight;
-
-        if (act.effect) act.effect();
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: badge,
+                    text: `${badge} - ${UNIT_NAME}`
+                });
+            } else {
+                const link = document.createElement('a');
+                link.href = imgObj.dataUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast("ดาวน์โหลดรูปภาพแล้ว", "success");
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                showToast("ไม่สามารถแชร์รูปได้ กรุณากดปุ่มเซฟรูปนี้", "error");
+            }
+        }
     }
 
-    function updateVital(id, val) {
-        document.getElementById(`v_${id}`).innerText = val;
+    function copyPhone(inputId) {
+        const val = document.getElementById(inputId).value.trim();
+        if (!val) { showToast("ยังไม่ได้กรอกเบอร์โทร", "error"); return; }
+        copyToClipboard(val);
     }
 
-    function finishScenario() {
-        let result = scenarios[currentScen].checkScore();
-        alert(`🚑 สรุปผลการส่งโรงพยาบาล:\n\nคะแนนปฏิบัติการ: ${result.score}/100\n\nคำแนะนำ: ${result.feedback}`);
-        quitScenario();
+    function callPhone(inputId) {
+        const val = document.getElementById(inputId).value.trim().replace(/[^0-9+]/g, '');
+        if (!val) { showToast("กรุณากรอกเบอร์โทรก่อนโทรออก", "error"); return; }
+        window.location.href = `tel:${val}`;
     }
 
-    function quitScenario() {
-        document.getElementById('scenSelectScreen').style.display = 'block';
-        document.getElementById('scenPlayScreen').style.display = 'none';
+    function getThaiDateTime() {
+        const now = new Date();
+        const d = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        const t = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        return `${d} เวลา ${t} น.`;
+    }
+
+    function copyTextById(id) {
+        const text = document.getElementById(id).textContent.trim();
+        if (!text || text === '-') return;
+        copyToClipboard(text);
+    }
+
+    function copySummary(category) {
+        const ocr = appState.ocr[category];
+        const phone = document.getElementById(category === 'patient' ? 'p-phone' : 'c-phone').value.trim() || '-';
+        const loc = document.getElementById('location-input').value.trim() || '-';
+        const title = category === 'patient' ? 'ข้อมูลผู้บาดเจ็บ' : 'ข้อมูลคู่กรณี';
+        const summary = `[${title}]\nชื่อ: ${ocr.name || '-'}\nเบอร์โทร: ${phone}\nเลขบัตร ปชช.: ${ocr.idCard || '-'}\nวันเกิด/อายุ: ${ocr.dob || '-'}\nสถานที่เกิดเหตุ: ${loc}\nเวลา: ${getThaiDateTime()}\nหน่วยปฏิบัติการ: ${UNIT_NAME}`;
+        copyToClipboard(summary);
+    }
+
+    function copyToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showToast("คัดลอกข้อความเรียบร้อย!", "success");
+        } catch (err) {
+            showToast("คัดลอกไม่สำเร็จ", "error");
+        }
+        document.body.removeChild(textarea);
+    }
+
+    function loadImage(src) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.src = src;
+        });
+    }
+
+    function truncateText(ctx, text, maxWidth) {
+        if (ctx.measureText(text).width <= maxWidth) return text;
+        let trimmed = text;
+        while (trimmed.length > 0 && ctx.measureText(trimmed + '...').width > maxWidth) {
+            trimmed = trimmed.slice(0, -1);
+        }
+        return trimmed + '...';
+    }
+
+    function openResetModal() {
+        document.getElementById('reset-modal').classList.remove('hidden');
+        document.getElementById('reset-modal').classList.add('flex');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        document.getElementById(id).classList.remove('flex');
+    }
+
+    function resetAllData() {
+        appState.images = {};
+        appState.ocr = {
+            patient: { name: '', idCard: '', dob: '' },
+            counter: { name: '', idCard: '', dob: '' }
+        };
+        document.getElementById('p-phone').value = '';
+        document.getElementById('c-phone').value = '';
+        document.getElementById('ocr-result-patient').classList.add('hidden');
+        document.getElementById('ocr-result-counter').classList.add('hidden');
+        renderSlots('patient');
+        renderSlots('counter');
+        closeModal('reset-modal');
+        showToast("ล้างข้อมูลเคสเรียบร้อยแล้ว", "success");
+    }
+
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toast-icon');
+        const msgEl = document.getElementById('toast-msg');
+
+        msgEl.textContent = msg;
+        icon.className = type === 'success' 
+            ? 'fa-solid fa-circle-check text-emerald-400' 
+            : 'fa-solid fa-circle-exclamation text-red-400';
+
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        toast.classList.add('opacity-100');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.add('opacity-0', 'pointer-events-none');
+            toast.classList.remove('opacity-100');
+        }, 2500);
     }
 
     // --- RR COUNTER LOGIC ---
