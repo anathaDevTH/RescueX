@@ -149,7 +149,7 @@
                     <i class="fa-solid fa-user-injured"></i> คนเจ็บ
                 </div>
                 <div class="bg-slate-800/80 border border-red-500/30 rounded-2xl p-3 space-y-2.5">
-                    <label class="text-xs font-semibold text-red-400 block">เบอร์โทรคนเจ็บ (แปลงเป็นรูปอัตโนมัติ)</label>
+                    <label class="text-xs font-semibold text-red-400 block">เบอร์โทรคนเจ็บ (แบ่ง - อัตโนมัติ)</label>
                     <div class="flex gap-2">
                         <input id="p-phone" type="tel" placeholder="เช่น 091-915-9565" oninput="updatePhoneImage('patient')" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                         <button onclick="updatePhoneImage('patient')" class="px-3 rounded-xl bg-red-600 text-white text-xs font-bold">ทำรูป</button>
@@ -174,7 +174,7 @@
                     <i class="fa-solid fa-car-burst"></i> คู่กรณี
                 </div>
                 <div class="bg-slate-800/80 border border-orange-500/30 rounded-2xl p-3 space-y-2.5">
-                    <label class="text-xs font-semibold text-orange-400 block">เบอร์โทรคู่กรณี (แปลงเป็นรูปอัตโนมัติ)</label>
+                    <label class="text-xs font-semibold text-orange-400 block">เบอร์โทรคู่กรณี (แบ่ง - อัตโนมัติ)</label>
                     <div class="flex gap-2">
                         <input id="c-phone" type="tel" placeholder="เช่น 089-876-5432" oninput="updatePhoneImage('counter')" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                         <button onclick="updatePhoneImage('counter')" class="px-3 rounded-xl bg-orange-600 text-white text-xs font-bold">ทำรูป</button>
@@ -372,6 +372,33 @@ function openCameraFromHome() {
     triggerUpload(next.id);
 }
 
+function formatPhoneWithDash(rawPhone) {
+    const cleaned = (rawPhone || '').trim();
+    if (!cleaned) return '';
+    const hasPlus = cleaned.startsWith('+');
+    const digits = cleaned.replace(/\D/g, '');
+    if (!digits) return cleaned;
+
+    let formatted = digits;
+    if (digits.length === 10 && digits.startsWith('0')) {
+        // เบอร์มือถือไทย 10 หลัก: 091-915-9565
+        if (digits.startsWith('02')) {
+            formatted = `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+        } else {
+            formatted = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+        }
+    } else if (digits.length === 9 && digits.startsWith('0')) {
+        // เบอร์บ้าน 9 หลัก: 02-123-4567
+        formatted = `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+    } else if (digits.length > 6) {
+        formatted = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+    } else if (digits.length > 3) {
+        formatted = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+    }
+
+    return hasPlus ? `+${formatted}` : formatted;
+}
+
 function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -385,6 +412,7 @@ function roundRect(ctx, x, y, w, h, r) {
 function generatePhoneImage(category, phoneText) {
     const isPatient = category === 'patient';
     const roleLabel = isPatient ? 'คนเจ็บ' : 'คู่กรณี';
+    const displayPhone = formatPhoneWithDash(phoneText);
 
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
@@ -438,12 +466,12 @@ function generatePhoneImage(category, phoneText) {
     ctx.lineTo(1101, 95);
     ctx.stroke();
 
-    // ตรงกลาง: เบอร์โทรสีขาวตัวใหญ่
+    // ตรงกลาง: เบอร์โทรสีขาวตัวใหญ่ (แบ่ง - อัตโนมัติ)
     ctx.fillStyle = '#ffffff';
     ctx.font = '500 112px -apple-system, BlinkMacSystemFont, "SF Pro Display", Kanit, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(phoneText, canvas.width / 2, 232);
+    ctx.fillText(displayPhone, canvas.width / 2, 232);
 
     // ด้านล่าง: เฉพาะ "คนเจ็บ" หรือ "คู่กรณี" (ไม่มีมูลนิธิ ไม่มีเวลา)
     ctx.fillStyle = isPatient ? '#ff453a' : '#ff9f0a';
@@ -455,11 +483,14 @@ function generatePhoneImage(category, phoneText) {
 
 function updatePhoneImage(category) {
     const input = document.getElementById(category === 'patient' ? 'p-phone' : 'c-phone');
-    const val = input.value.trim();
+    const formatted = formatPhoneWithDash(input.value);
+    if (formatted && input.value !== formatted) {
+        input.value = formatted;
+    }
     const card = document.getElementById(`phone-card-${category}`);
     const img = document.getElementById(`phone-img-${category}`);
-    if (!val) { appState.phoneImages[category] = null; card.classList.add('hidden'); return; }
-    const dataUrl = generatePhoneImage(category, val);
+    if (!formatted) { appState.phoneImages[category] = null; card.classList.add('hidden'); return; }
+    const dataUrl = generatePhoneImage(category, formatted);
     appState.phoneImages[category] = { dataUrl, badge: category === 'patient' ? 'คนเจ็บ_เบอร์โทร' : 'คู่กรณี_เบอร์โทร' };
     img.src = dataUrl;
     card.classList.remove('hidden');
@@ -568,7 +599,7 @@ async function shareAllImages(scope) {
 }
 
 function callPhone(id) {
-    const v = document.getElementById(id).value.replace(/[^0-9+]/g,'');
+    const v = formatPhoneWithDash(document.getElementById(id).value).replace(/[^0-9+]/g,'');
     if (v) location.href = `tel:${v}`;
 }
 
