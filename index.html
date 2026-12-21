@@ -334,14 +334,14 @@
 const UNIT_NAME = "มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม";
 const SLOT_CONFIG = {
     patient: [
-        { id:'p_id', label:'รูปบัตรประชาชน', badge:'[คนเจ็บ - บัตร ปชช.]' },
+        { id:'p_id', label:'รูปบัตรประชาชน', badge:'[คนเจ็บ - บัตร ปชช.]', topLabel:'ผู้บาดเจ็บ' },
         { id:'p_act', label:'รูป พ.ร.บ. / เอกสารสิทธิ', badge:'[คนเจ็บ - พ.ร.บ./สิทธิ]' },
         { id:'p_front', label:'รูปรถด้านหน้า', badge:'[คนเจ็บ - รถด้านหน้า]' },
         { id:'p_back', label:'รูปรถด้านหลัง', badge:'[คนเจ็บ - รถด้านหลัง]' },
         { id:'p_damage', label:'รูปความเสียหาย / อาการบาดเจ็บ', badge:'[คนเจ็บ - อาการ/เสียหาย]' }
     ],
     counter: [
-        { id:'c_id', label:'รูปบัตรประชาชน', badge:'[คู่กรณี - บัตร ปชช.]' },
+        { id:'c_id', label:'รูปบัตรประชาชน', badge:'[คู่กรณี - บัตร ปชช.]', topLabel:'คู่กรณี' },
         { id:'c_act', label:'รูป พ.ร.บ. / เอกสารสิทธิ', badge:'[คู่กรณี - พ.ร.บ./สิทธิ]' },
         { id:'c_front', label:'รูปรถด้านหน้า', badge:'[คู่กรณี - รถด้านหน้า]' },
         { id:'c_back', label:'รูปรถด้านหลัง', badge:'[คู่กรณี - รถด้านหลัง]' },
@@ -381,14 +381,12 @@ function formatPhoneWithDash(rawPhone) {
 
     let formatted = digits;
     if (digits.length === 10 && digits.startsWith('0')) {
-        // เบอร์มือถือไทย 10 หลัก: 091-915-9565
         if (digits.startsWith('02')) {
             formatted = `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
         } else {
             formatted = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
         }
     } else if (digits.length === 9 && digits.startsWith('0')) {
-        // เบอร์บ้าน 9 หลัก: 02-123-4567
         formatted = `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
     } else if (digits.length > 6) {
         formatted = `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
@@ -419,11 +417,9 @@ function generatePhoneImage(category, phoneText) {
     canvas.height = 520;
     const ctx = canvas.getContext('2d');
 
-    // พื้นหลังดำสนิทตามภาพตัวอย่าง
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // มุมซ้ายบน: กล่องฟ้า "ห" + ลูกศรขึ้น-ลง
     ctx.fillStyle = '#0a84ff';
     roundRect(ctx, 48, 44, 68, 68, 16);
     ctx.fill();
@@ -447,7 +443,6 @@ function generatePhoneImage(category, phoneText) {
     ctx.lineTo(160, 88);
     ctx.stroke();
 
-    // มุมขวาบน: ไอคอนเพิ่มผู้ติดต่อ
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -466,14 +461,12 @@ function generatePhoneImage(category, phoneText) {
     ctx.lineTo(1101, 95);
     ctx.stroke();
 
-    // ตรงกลาง: เบอร์โทรสีขาวตัวใหญ่ (แบ่ง - อัตโนมัติ)
     ctx.fillStyle = '#ffffff';
     ctx.font = '500 112px -apple-system, BlinkMacSystemFont, "SF Pro Display", Kanit, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(displayPhone, canvas.width / 2, 232);
 
-    // ด้านล่าง: เฉพาะ "คนเจ็บ" หรือ "คู่กรณี" (ไม่มีมูลนิธิ ไม่มีเวลา)
     ctx.fillStyle = isPatient ? '#ff453a' : '#ff9f0a';
     ctx.font = '700 72px Kanit, sans-serif';
     ctx.fillText(roleLabel, canvas.width / 2, 412);
@@ -518,7 +511,7 @@ function renderSlots(category) {
                     <button onclick="shareSingleImage('${slot.id}','${slot.badge}')" class="flex-1 py-2 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold">แชร์รูปนี้</button>
                 </div>
             ` : `
-                <button onclick="triggerUpload('${slot.id}')" class="w-full py-5 border-2 border-dashed border-slate-600 rounded-xl bg-slate-900/60 text-xs text-slate-300">แตะเพื่อถ่ายรูป (ปั๊มลายน้ำอัตโนมัติ)</button>
+                <button onclick="triggerUpload('${slot.id}')" class="w-full py-5 border-2 border-dashed border-slate-600 rounded-xl bg-slate-900/60 text-xs text-slate-300">แตะเพื่อถ่ายรูป (${slot.topLabel ? 'ป้ายด้านบน: ' + slot.topLabel : 'ปั๊มลายน้ำอัตโนมัติ'})</button>
             `}
         </div>`;
     }).join('');
@@ -547,16 +540,42 @@ async function handleFileSelected(e) {
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, w, h);
 
-        const barH = Math.max(44, Math.round(h * 0.08));
-        ctx.fillStyle = 'rgba(9,13,22,0.78)';
-        ctx.fillRect(0, h - barH, w, barH);
-        const loc = document.getElementById('location-input').value.trim() || appState.placeName || 'ไม่ระบุสถานที่';
-        ctx.fillStyle = '#fbbf24'; ctx.font = `700 ${Math.max(14, Math.round(w*0.022))}px Kanit,sans-serif`;
-        ctx.fillText(`${slot.badge} • ${loc}`, 14, h - barH * 0.35);
+        const isIdCard = slotId === 'p_id' || slotId === 'c_id';
+        if (isIdCard) {
+            // บัตรประชาชน: ไม่ใส่ลายน้ำด้านล่าง แต่ใส่ป้ายด้านบนตามหมวด (ผู้บาดเจ็บ / คู่กรณี)
+            const label = slot.topLabel || (category === 'patient' ? 'ผู้บาดเจ็บ' : 'คู่กรณี');
+            const fontSize = Math.max(28, Math.round(w * 0.045));
+            ctx.font = `700 ${fontSize}px Kanit,sans-serif`;
+            const textW = ctx.measureText(label).width;
+            const padX = Math.round(fontSize * 0.55);
+            const boxW = textW + padX * 2;
+            const boxH = Math.round(fontSize * 1.45);
+            const boxX = Math.round((w - boxW) / 2);
+            const boxY = Math.round(h * 0.05);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            roundRect(ctx, boxX, boxY, boxW, boxH, 12);
+            ctx.fill();
+
+            ctx.fillStyle = '#090d16';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, w / 2, boxY + boxH / 2 + 1);
+        } else {
+            const barH = Math.max(44, Math.round(h * 0.08));
+            ctx.fillStyle = 'rgba(9,13,22,0.78)';
+            ctx.fillRect(0, h - barH, w, barH);
+            const loc = document.getElementById('location-input').value.trim() || appState.placeName || 'ไม่ระบุสถานที่';
+            ctx.fillStyle = '#fbbf24';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.font = `700 ${Math.max(14, Math.round(w*0.022))}px Kanit,sans-serif`;
+            ctx.fillText(`${slot.badge} • ${loc}`, 14, h - barH * 0.35);
+        }
 
         appState.images[slotId] = { dataUrl: canvas.toDataURL('image/jpeg', 0.88), badge: slot.badge };
         renderSlots(category);
-        showToast('บันทึกรูปพร้อมลายน้ำแล้ว');
+        showToast(isIdCard ? `บันทึกรูปบัตร ปชช. (${slot.topLabel}) แล้ว` : 'บันทึกรูปพร้อมลายน้ำแล้ว');
     };
     reader.readAsDataURL(file);
 }
