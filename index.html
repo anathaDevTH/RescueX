@@ -74,6 +74,18 @@
         .fast-desc { font-size: 11px; color: var(--text-muted); margin: 2px 0 6px; }
         .watermark { text-align: center; margin-top: 16px; font-size: 11px; color: #64748b; font-weight: 700; }
 
+        /* Wake Lock Button */
+        .wakelock-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
+            border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+            cursor: pointer; transition: all .15s; white-space: nowrap;
+        }
+        .wakelock-btn.on {
+            border-color: #eab308; background: rgba(234,179,8,0.18); color: #fde047;
+            box-shadow: 0 0 12px rgba(234,179,8,0.28);
+        }
+
         /* AI ID Card Camera Modal */
         #id-ai-modal { position: fixed; inset: 0; z-index: 90; background: #000; display: none; flex-direction: column; }
         #id-ai-modal.active { display: flex; }
@@ -109,26 +121,31 @@
         <button class="tab-btn" id="tabFastBtn" onclick="showTab('fast')">⚡ FAST</button>
     </div>
 
-    <!-- หน้าหลัก: โลโก้ใหม่ + ปุ่มกล้องวงกลมฝั่งขวา -->
+    <!-- หน้าหลัก: โลโก้ใหม่ + ปุ่มล็อกจอไม่ดับ + ปุ่มกล้องวงกลมฝั่งขวา -->
     <div id="homeTab" class="card text-left">
-        <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 via-rose-600 to-amber-500 flex items-center justify-center border border-amber-300/50 shadow-lg shadow-red-600/30">
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 via-rose-600 to-amber-500 flex items-center justify-center border border-amber-300/50 shadow-lg shadow-red-600/30 shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-7 h-7">
                         <circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="4"/>
                         <path d="M28 19h8v9h9v8h-9v9h-8v-9h-9v-8h9v-9z" fill="#fbbf24"/>
                     </svg>
                 </div>
-                <div>
-                    <h2 class="text-lg font-extrabold text-white leading-tight">RescueX EMS</h2>
-                    <p class="text-[11px] text-amber-400 font-medium leading-tight">มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</p>
+                <div class="min-w-0">
+                    <h2 class="text-lg font-extrabold text-white leading-tight truncate">RescueX EMS</h2>
+                    <p class="text-[11px] text-amber-400 font-medium leading-tight truncate">มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</p>
                 </div>
             </div>
-            <button onclick="openCameraFromHome()"
-                class="w-14 h-14 rounded-full bg-gradient-to-br from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white shadow-xl shadow-red-600/40 border-2 border-white/30 flex items-center justify-center active:scale-90 transition shrink-0"
-                title="ถ่ายรูปเคสปั๊มลายน้ำ">
-                <i class="fa-solid fa-camera text-xl"></i>
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleWakeLock()" class="wakelock-btn" data-wakelock-btn title="เปิด/ปิด ล็อกจอไม่ให้ดับ">
+                    <i class="fa-solid fa-sun"></i> <span>จอไม่ดับ</span>
+                </button>
+                <button onclick="openCameraFromHome()"
+                    class="w-12 h-12 rounded-full bg-gradient-to-br from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white shadow-xl shadow-red-600/40 border-2 border-white/30 flex items-center justify-center active:scale-90 transition shrink-0"
+                    title="ถ่ายรูปเคสปั๊มลายน้ำ">
+                    <i class="fa-solid fa-camera text-lg"></i>
+                </button>
+            </div>
         </div>
 
         <div class="menu-grid text-center">
@@ -147,14 +164,19 @@
     <!-- หน้าบันทึกเคส -->
     <div id="docTab" class="rounded-[20px] overflow-hidden border border-slate-700 bg-slate-900 shadow-2xl" style="display:none;">
         <header class="bg-slate-950 border-b border-slate-800 px-4 py-3 text-left">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
                 <div>
                     <h1 class="text-base font-bold text-white leading-tight">EMS Case Doc</h1>
                     <p class="text-[11px] text-amber-400 leading-tight">มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</p>
                 </div>
-                <button onclick="resetAllData()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-300 border border-slate-700 text-xs font-bold">
-                    <i class="fa-solid fa-trash-can mr-1"></i> ล้างเคส
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="toggleWakeLock()" class="wakelock-btn" data-wakelock-btn title="เปิด/ปิด ล็อกจอไม่ให้ดับ">
+                        <i class="fa-solid fa-sun"></i> <span>จอไม่ดับ</span>
+                    </button>
+                    <button onclick="resetAllData()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-300 border border-slate-700 text-xs font-bold">
+                        <i class="fa-solid fa-trash-can"></i> ล้าง
+                    </button>
+                </div>
             </div>
             <div class="mt-3 bg-slate-900 rounded-xl p-2.5 border border-slate-700/80">
                 <div class="flex items-center justify-between mb-1.5 text-xs">
@@ -370,7 +392,6 @@
     <div class="id-cam-stage">
         <video id="id-cam-video" autoplay playsinline muted></video>
         <div class="id-mask-overlay">
-            <!-- สลับป้าย ผู้บาดเจ็บ / คู่กรณี ได้ทันทีในหน้าถ่าย -->
             <div class="id-role-switch">
                 <button id="role-btn-patient" class="id-role-btn active-patient" onclick="setIdCamRole('patient')">ผู้บาดเจ็บ</button>
                 <button id="role-btn-counter" class="id-role-btn" onclick="setIdCamRole('counter')">คู่กรณี</button>
@@ -420,6 +441,60 @@ const SLOT_CONFIG = {
     ]
 };
 let appState = { placeName:'', images:{}, phoneImages:{ patient:null, counter:null }, activeSlotId:null };
+
+// Wake Lock State
+let wakeLockSentinel = null;
+let wakeLockDesired = false;
+
+function updateWakeLockUI(isOn) {
+    document.querySelectorAll('[data-wakelock-btn]').forEach(btn => {
+        btn.classList.toggle('on', isOn);
+        const span = btn.querySelector('span');
+        if (span) span.textContent = isOn ? 'จอเปิดค้าง' : 'จอไม่ดับ';
+    });
+}
+
+async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับโหมดล็อกจอไม่ดับ');
+        return false;
+    }
+    try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+            if (!wakeLockDesired) updateWakeLockUI(false);
+        });
+        updateWakeLockUI(true);
+        return true;
+    } catch {
+        showToast('เปิดล็อกจอไม่ดับไม่ได้ (ต้องใช้ HTTPS)');
+        updateWakeLockUI(false);
+        return false;
+    }
+}
+
+async function toggleWakeLock() {
+    if (wakeLockDesired) {
+        wakeLockDesired = false;
+        if (wakeLockSentinel) {
+            try { await wakeLockSentinel.release(); } catch {}
+            wakeLockSentinel = null;
+        }
+        updateWakeLockUI(false);
+        showToast('ปิดโหมดล็อกจอไม่ดับแล้ว');
+    } else {
+        wakeLockDesired = true;
+        const ok = await requestWakeLock();
+        if (ok) showToast('เปิดโหมดล็อกจอไม่ดับแล้ว');
+        else wakeLockDesired = false;
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && wakeLockDesired) {
+        requestWakeLock();
+    }
+});
 
 // AI ID Card Camera State
 let idCamStream = null;
@@ -758,7 +833,6 @@ function runIdAiLoop() {
     idCamRaf = requestAnimationFrame(tick);
 }
 
-// ครอปภาพให้พอดีกับกรอบบัตร (แนวนอน ไม่ใช่แนวตั้ง) ตามพิกัดหน้าจอจริง
 async function captureIdFromAiCamera() {
     const video = document.getElementById('id-cam-video');
     const frameBox = document.getElementById('id-frame-box');
@@ -772,7 +846,6 @@ async function captureIdFromAiCamera() {
     const vw = video.videoWidth;
     const vh = video.videoHeight;
 
-    // คำนวณสัดส่วนการแสดงผลแบบ object-fit: cover
     const videoAspect = vw / vh;
     const elAspect = vRect.width / vRect.height;
     let drawW, drawH, offsetX = 0, offsetY = 0;
@@ -796,9 +869,8 @@ async function captureIdFromAiCamera() {
     const sw = Math.min(vw - sx, relW * drawW);
     const sh = Math.min(vh - sy, relH * drawH);
 
-    // เพิ่มขอบด้านบนเล็กน้อยสำหรับวางป้าย ผู้บาดเจ็บ / คู่กรณี ไม่ให้บังตัวบัตร
     const cardW = 1200;
-    const cardH = Math.round(cardW / 1.586); // สัดส่วนบัตร ปชช. มาตรฐาน
+    const cardH = Math.round(cardW / 1.586);
     const headerH = 88;
 
     const outCanvas = document.createElement('canvas');
@@ -808,11 +880,8 @@ async function captureIdFromAiCamera() {
 
     ctx.fillStyle = '#090d16';
     ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
-    // วาดภาพบัตรพอดีกรอบ
     ctx.drawImage(video, sx, sy, sw, sh, 0, headerH, cardW, cardH);
 
-    // วาดป้าย ผู้บาดเจ็บ / คู่กรณี ด้านบน
     const label = idCamRole === 'patient' ? 'ผู้บาดเจ็บ' : 'คู่กรณี';
     const isPatient = idCamRole === 'patient';
     ctx.fillStyle = isPatient ? '#dc2626' : '#ea580c';
@@ -852,7 +921,6 @@ async function saveProcessedImage(slotId, srcDataUrl) {
     const isIdCard = slotId === 'p_id' || slotId === 'c_id';
 
     if (isIdCard) {
-        // กรณีอัปโหลดรูปสำรอง: ครอปกลางภาพเป็นสัดส่วนแนวนอนพอดีบัตร + เพิ่มแถบด้านบนสำหรับป้าย
         const cardW = 1200;
         const cardH = Math.round(cardW / 1.586);
         const headerH = 88;
