@@ -325,10 +325,10 @@
                 <!-- เบอร์โทรผู้บาดเจ็บ -->
                 <div class="bg-slate-800/80 border border-red-500/30 rounded-2xl p-3 shadow-lg">
                     <label for="p-phone" class="text-xs font-semibold text-red-400 flex items-center gap-1.5 mb-2">
-                        <i class="fa-solid fa-phone"></i> เบอร์โทรผู้บาดเจ็บ
+                        <i class="fa-solid fa-phone"></i> เบอร์โทรผู้บาดเจ็บ (แปลงเป็นรูปอัตโนมัติ)
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="p-phone" type="tel" inputmode="tel" placeholder="เช่น 081-234-5678"
+                        <input id="p-phone" type="tel" inputmode="tel" placeholder="เช่น 081-234-5678" oninput="updatePhoneImage('patient')"
                             class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition">
                         <button onclick="copyPhone('p-phone')" class="p-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-600 active:scale-95 transition" title="คัดลอกเบอร์">
                             <i class="fa-regular fa-copy"></i>
@@ -336,6 +336,19 @@
                         <button onclick="callPhone('p-phone')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition" title="โทรออก">
                             <i class="fa-solid fa-phone-volume"></i>
                         </button>
+                    </div>
+                    <div id="phone-card-patient" class="hidden mt-3 space-y-2">
+                        <div class="rounded-xl overflow-hidden border border-red-500/40 bg-black">
+                            <img id="phone-img-patient" src="" alt="เบอร์โทรคนเจ็บ" class="w-full h-auto block">
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="sharePhoneImage('patient')" class="flex-1 py-2 rounded-xl bg-red-600/25 hover:bg-red-600/35 border border-red-500/40 text-red-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-share-nodes"></i> แชร์รูปเบอร์คนเจ็บ
+                            </button>
+                            <button onclick="clearPhoneImage('patient')" class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-medium active:scale-95 transition">
+                                <i class="fa-solid fa-xmark"></i> ลบ
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -383,7 +396,7 @@
                 <!-- Photo Slots Grid -->
                 <div class="space-y-3" id="slots-patient"></div>
 
-                <!-- Share Buttons (แทนปุ่มเซฟรูปทั้งหมด) -->
+                <!-- Share Buttons -->
                 <div class="space-y-2.5 pt-1">
                     <button onclick="shareAllImages('patient')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold text-sm shadow-lg shadow-red-600/30 flex items-center justify-center gap-2 active:scale-[0.98] transition">
                         <i class="fa-solid fa-share-nodes text-base"></i>
@@ -402,10 +415,10 @@
                 <!-- เบอร์โทรคู่กรณี -->
                 <div class="bg-slate-800/80 border border-orange-500/30 rounded-2xl p-3 shadow-lg">
                     <label for="c-phone" class="text-xs font-semibold text-orange-400 flex items-center gap-1.5 mb-2">
-                        <i class="fa-solid fa-phone"></i> เบอร์โทรคู่กรณี
+                        <i class="fa-solid fa-phone"></i> เบอร์โทรคู่กรณี (แปลงเป็นรูปอัตโนมัติ)
                     </label>
                     <div class="flex items-center gap-2">
-                        <input id="c-phone" type="tel" inputmode="tel" placeholder="เช่น 089-876-5432"
+                        <input id="c-phone" type="tel" inputmode="tel" placeholder="เช่น 089-876-5432" oninput="updatePhoneImage('counter')"
                             class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition">
                         <button onclick="copyPhone('c-phone')" class="p-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-amber-300 border border-slate-600 active:scale-95 transition" title="คัดลอกเบอร์">
                             <i class="fa-regular fa-copy"></i>
@@ -413,6 +426,19 @@
                         <button onclick="callPhone('c-phone')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white active:scale-95 transition" title="โทรออก">
                             <i class="fa-solid fa-phone-volume"></i>
                         </button>
+                    </div>
+                    <div id="phone-card-counter" class="hidden mt-3 space-y-2">
+                        <div class="rounded-xl overflow-hidden border border-orange-500/40 bg-black">
+                            <img id="phone-img-counter" src="" alt="เบอร์โทรคู่กรณี" class="w-full h-auto block">
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="sharePhoneImage('counter')" class="flex-1 py-2 rounded-xl bg-orange-600/25 hover:bg-orange-600/35 border border-orange-500/40 text-orange-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i class="fa-solid fa-share-nodes"></i> แชร์รูปเบอร์คู่กรณี
+                            </button>
+                            <button onclick="clearPhoneImage('counter')" class="py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-medium active:scale-95 transition">
+                                <i class="fa-solid fa-xmark"></i> ลบ
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -460,7 +486,7 @@
                 <!-- Photo Slots Grid -->
                 <div class="space-y-3" id="slots-counter"></div>
 
-                <!-- Share Buttons (แทนปุ่มเซฟรูปทั้งหมด) -->
+                <!-- Share Buttons -->
                 <div class="space-y-2.5 pt-1">
                     <button onclick="shareAllImages('counter')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-semibold text-sm shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 active:scale-[0.98] transition">
                         <i class="fa-solid fa-share-nodes text-base"></i>
@@ -759,15 +785,15 @@
         patient: [
             { id: 'p_id', label: 'รูปบัตรประชาชน', badge: '[ผู้บาดเจ็บ - บัตร ปชช.]', icon: 'fa-id-card', isIdCard: true },
             { id: 'p_act', label: 'รูป พ.ร.บ. / เอกสารสิทธิ', badge: '[ผู้บาดเจ็บ - พ.ร.บ./สิทธิ]', icon: 'fa-file-shield', isIdCard: false },
-            { id: 'p_front', label: 'รูปรถ (ด้านหน้า)', badge: '[ผู้บาดเจ็บ - รถหน้า]', icon: 'fa-car-side', isIdCard: false },
-            { id: 'p_back', label: 'รูปรถ (ด้านหลัง)', badge: '[ผู้บาดเจ็บ - รถหลัง]', icon: 'fa-car-rear', isIdCard: false },
+            { id: 'p_front', label: 'รูปรถด้านหน้า', badge: '[ผู้บาดเจ็บ - รถด้านหน้า]', icon: 'fa-car-side', isIdCard: false },
+            { id: 'p_back', label: 'รูปรถด้านหลัง', badge: '[ผู้บาดเจ็บ - รถด้านหลัง]', icon: 'fa-car-rear', isIdCard: false },
             { id: 'p_damage', label: 'รูปความเสียหาย / อาการบาดเจ็บ', badge: '[ผู้บาดเจ็บ - อาการ/เสียหาย]', icon: 'fa-band-aid', isIdCard: false }
         ],
         counter: [
             { id: 'c_id', label: 'รูปบัตรประชาชน', badge: '[คู่กรณี - บัตร ปชช.]', icon: 'fa-id-card', isIdCard: true },
             { id: 'c_act', label: 'รูป พ.ร.บ. / เอกสารสิทธิ', badge: '[คู่กรณี - พ.ร.บ./สิทธิ]', icon: 'fa-file-shield', isIdCard: false },
-            { id: 'c_front', label: 'รูปรถ (ด้านหน้า)', badge: '[คู่กรณี - รถหน้า]', icon: 'fa-car-side', isIdCard: false },
-            { id: 'c_back', label: 'รูปรถ (ด้านหลัง)', badge: '[คู่กรณี - รถหลัง]', icon: 'fa-car-rear', isIdCard: false },
+            { id: 'c_front', label: 'รูปรถด้านหน้า', badge: '[คู่กรณี - รถด้านหน้า]', icon: 'fa-car-side', isIdCard: false },
+            { id: 'c_back', label: 'รูปรถด้านหลัง', badge: '[คู่กรณี - รถด้านหลัง]', icon: 'fa-car-rear', isIdCard: false },
             { id: 'c_damage', label: 'รูปความเสียหาย / อาการบาดเจ็บ', badge: '[คู่กรณี - อาการ/เสียหาย]', icon: 'fa-car-burst', isIdCard: false }
         ]
     };
@@ -775,12 +801,113 @@
     let appState = {
         placeName: '',
         images: {},
+        phoneImages: {
+            patient: null,
+            counter: null
+        },
         ocr: {
             patient: { name: '', idCard: '', dob: '' },
             counter: { name: '', idCard: '', dob: '' }
         },
         activeSlotId: null
     };
+
+    function generatePhoneImage(category, phoneText) {
+        const isPatient = category === 'patient';
+        const roleLabel = isPatient ? 'คนเจ็บ' : 'คู่กรณี';
+        const accentColor = isPatient ? '#ef4444' : '#f97316';
+        const badgeBg = isPatient ? '#991b1b' : '#9a3412';
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 540;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Border frame
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+        // Top big role banner
+        ctx.fillStyle = badgeBg;
+        ctx.fillRect(20, 20, canvas.width - 40, 145);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 92px Kanit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(roleLabel, canvas.width / 2, 95);
+
+        // Phone number big text
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '700 118px Kanit, sans-serif';
+        ctx.fillText(phoneText, canvas.width / 2, 315);
+
+        // Footer watermark
+        const locText = document.getElementById('location-input').value.trim() || appState.placeName || '';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 28px Kanit, sans-serif';
+        const footer = locText ? `${getThaiDateTime()} • ${locText}` : `${getThaiDateTime()} • ${UNIT_NAME}`;
+        ctx.fillText(truncateText(ctx, footer, canvas.width - 90), canvas.width / 2, 468);
+
+        return canvas.toDataURL('image/jpeg', 0.92);
+    }
+
+    function updatePhoneImage(category) {
+        const inputId = category === 'patient' ? 'p-phone' : 'c-phone';
+        const cardEl = document.getElementById(`phone-card-${category}`);
+        const imgEl = document.getElementById(`phone-img-${category}`);
+        const val = document.getElementById(inputId).value.trim();
+
+        if (!val) {
+            appState.phoneImages[category] = null;
+            cardEl.classList.add('hidden');
+            imgEl.src = '';
+            return;
+        }
+
+        const dataUrl = generatePhoneImage(category, val);
+        appState.phoneImages[category] = {
+            dataUrl,
+            badge: category === 'patient' ? '[คนเจ็บ - เบอร์โทร]' : '[คู่กรณี - เบอร์โทร]'
+        };
+        imgEl.src = dataUrl;
+        cardEl.classList.remove('hidden');
+    }
+
+    function clearPhoneImage(category) {
+        const inputId = category === 'patient' ? 'p-phone' : 'c-phone';
+        document.getElementById(inputId).value = '';
+        updatePhoneImage(category);
+        showToast("ล้างเบอร์โทรและรูปเบอร์แล้ว", "success");
+    }
+
+    async function sharePhoneImage(category) {
+        const phoneObj = appState.phoneImages[category];
+        if (!phoneObj) return;
+        const label = category === 'patient' ? 'คนเจ็บ' : 'คู่กรณี';
+
+        try {
+            const file = await dataUrlToFile(phoneObj.dataUrl, `เบอร์_${label}.jpg`);
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: `เบอร์โทร${label}`,
+                    text: `เบอร์โทร${label} - ${UNIT_NAME}`
+                });
+            } else {
+                showToast("เบราว์เซอร์ไม่รองรับการแชร์ไฟล์รูปภาพ", "error");
+            }
+        } catch (err) {
+            if (err.name !== 'AbortError') {
+                showToast("ไม่สามารถแชร์รูปเบอร์ได้", "error");
+            }
+        }
+    }
 
     function switchDocTab(tab) {
         const pSec = document.getElementById('section-patient');
@@ -868,7 +995,6 @@
         showToast("ลบรูปภาพแล้ว", "success");
     }
 
-    // แปลงพิกัดเป็นชื่อสถานที่จริง (Reverse Geocoding)
     function formatThaiAddress(addr) {
         if (!addr) return '';
         const parts = [];
@@ -955,7 +1081,7 @@
             canvas.height = h;
             ctx.drawImage(img, 0, 0, w, h);
 
-            // ลายน้ำขนาดกะทัดรัด (เล็กลงจากเดิม)
+            // ลายน้ำขนาดกะทัดรัด
             const fontSize = Math.max(11, Math.round(w * 0.017));
             const subFontSize = Math.max(10, Math.round(fontSize * 0.88));
             const pad = Math.max(8, Math.round(w * 0.015));
@@ -967,6 +1093,8 @@
             const locInputVal = document.getElementById('location-input').value.trim();
             const locText = locInputVal || appState.placeName || "ไม่ระบุสถานที่";
 
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
             ctx.font = `600 ${fontSize}px Kanit, sans-serif`;
             ctx.fillStyle = "#f8fafc";
             const line1 = truncateText(ctx, `${slot.badge}  ${getThaiDateTime()}`, w - pad * 2);
@@ -1004,13 +1132,19 @@
     async function shareAllImages(scope) {
         let targets = [];
         if (scope === 'patient' || scope === 'all') {
+            if (appState.phoneImages.patient) {
+                targets.push({ badge: 'คนเจ็บ_เบอร์โทร', dataUrl: appState.phoneImages.patient.dataUrl });
+            }
             SLOT_CONFIG.patient.forEach(s => {
-                if (appState.images[s.id]) targets.push({ slot: s, img: appState.images[s.id] });
+                if (appState.images[s.id]) targets.push({ badge: s.badge, dataUrl: appState.images[s.id].dataUrl });
             });
         }
         if (scope === 'counter' || scope === 'all') {
+            if (appState.phoneImages.counter) {
+                targets.push({ badge: 'คู่กรณี_เบอร์โทร', dataUrl: appState.phoneImages.counter.dataUrl });
+            }
             SLOT_CONFIG.counter.forEach(s => {
-                if (appState.images[s.id]) targets.push({ slot: s, img: appState.images[s.id] });
+                if (appState.images[s.id]) targets.push({ badge: s.badge, dataUrl: appState.images[s.id].dataUrl });
             });
         }
 
@@ -1022,8 +1156,8 @@
         try {
             const files = await Promise.all(
                 targets.map((item, idx) => {
-                    const cleanName = item.slot.badge.replace(/[\[\]\s\/]/g, '_');
-                    return dataUrlToFile(item.img.dataUrl, `${cleanName}_${idx + 1}.jpg`);
+                    const cleanName = item.badge.replace(/[\[\]\s\/]/g, '_');
+                    return dataUrlToFile(item.dataUrl, `${cleanName}_${idx + 1}.jpg`);
                 })
             );
 
@@ -1147,12 +1281,15 @@
 
     function resetAllData() {
         appState.images = {};
+        appState.phoneImages = { patient: null, counter: null };
         appState.ocr = {
             patient: { name: '', idCard: '', dob: '' },
             counter: { name: '', idCard: '', dob: '' }
         };
         document.getElementById('p-phone').value = '';
         document.getElementById('c-phone').value = '';
+        updatePhoneImage('patient');
+        updatePhoneImage('counter');
         document.getElementById('ocr-result-patient').classList.add('hidden');
         document.getElementById('ocr-result-counter').classList.add('hidden');
         renderSlots('patient');
