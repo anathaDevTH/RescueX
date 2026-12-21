@@ -18,17 +18,61 @@
         }
     </script>
     <style>
-        body { background:#090d16; color:#f8fafc; margin:0; padding:12px; display:flex; justify-content:center; font-family:'Kanit',sans-serif; }
-        .main-container { width:100%; max-width:480px; }
-        .app-header { display:flex; background:#111827; border-radius:14px; padding:6px; margin-bottom:12px; gap:4px; overflow-x:auto; border:1px solid #1f2937; }
-        .app-header::-webkit-scrollbar { display:none; }
-        .tab-btn { flex:1; padding:9px 8px; border:none; background:transparent; font-size:12px; font-weight:700; color:#94a3b8; border-radius:10px; cursor:pointer; white-space:nowrap; }
-        .tab-btn.active { background:#dc2626; color:#fff; }
-        .card { background:#111827; border-radius:20px; padding:16px; border:1px solid #1f2937; text-align:center; }
-        .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-        .menu-card { background:#090d16; border:1px solid #1f2937; border-radius:16px; padding:16px 10px; cursor:pointer; transition:transform .15s; }
-        .menu-card:active { transform:scale(.97); }
-        .menu-card.highlight { border-color:#ef4444; background:rgba(220,38,38,.12); }
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --accent-red: #dc2626;
+            --accent-green: #16a34a;
+            --bg-body: #090d16;
+            --card-bg: #111827;
+            --card-inner: #090d16;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1f2937;
+        }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-body); color: var(--text-dark); margin: 0; padding: 12px; display: flex; justify-content: center; }
+        .main-container { width: 100%; max-width: 480px; }
+        .app-header { display: flex; background: var(--card-bg); border-radius: 14px; padding: 6px; margin-bottom: 12px; gap: 4px; overflow-x: auto; border: 1px solid var(--border); }
+        .app-header::-webkit-scrollbar { display: none; }
+        .tab-btn { flex: 1; padding: 9px 8px; border: none; background: transparent; font-size: 12px; font-weight: 700; color: var(--text-muted); border-radius: 10px; cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { background: var(--accent-red); color: #fff; }
+        .card { background: var(--card-bg); border-radius: 20px; padding: 16px; border: 1px solid var(--border); text-align: center; }
+        h2.rx-title { margin: 0 0 14px; color: #60a5fa; font-size: 18px; font-weight: 800; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .menu-card { background: var(--card-inner); border: 1px solid var(--border); border-radius: 16px; padding: 16px 10px; cursor: pointer; transition: transform .15s; }
+        .menu-card:active { transform: scale(.97); }
+        .menu-card.highlight { border-color: #ef4444; background: rgba(220,38,38,.12); }
+
+        .section-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: left; margin: 12px 0 6px; }
+        .btn-group { display: flex; gap: 6px; margin-bottom: 10px; }
+        .opt-btn { flex: 1; padding: 10px 4px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--card-inner); color: var(--text-dark); border-radius: 10px; cursor: pointer; }
+        .opt-btn.active { background: var(--primary-light); color: #fff; border-color: var(--primary-light); }
+        .timer-display { font-size: 40px; font-weight: 900; color: #f87171; margin: 8px 0; font-family: monospace; }
+        .start-btn { width: 100%; padding: 14px; font-size: 16px; font-weight: 800; color: #fff; background: var(--accent-green); border: none; border-radius: 12px; cursor: pointer; margin-bottom: 10px; }
+        .start-btn:disabled { background: #475569; cursor: not-allowed; }
+        .tap-btn { width: 100%; height: 90px; font-size: 20px; font-weight: 800; color: #fff; background: var(--primary-light); border: none; border-radius: 16px; cursor: pointer; margin-bottom: 10px; }
+        .tap-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+        .reset-btn { background: #334155; color: var(--text-dark); border: none; padding: 8px 16px; border-radius: 20px; font-weight: 700; cursor: pointer; margin-bottom: 10px; font-size: 12px; }
+        .result-box { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; text-align: left; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; color: var(--text-muted); }
+        .result-main { font-size: 16px; font-weight: 800; color: #60a5fa; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px; }
+        .status-alert { display: none; margin-top: 10px; padding: 10px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; }
+        .status-normal { background: rgba(22,163,74,.2); color: #4ade80; border: 1px solid #16a34a; }
+        .status-slow { background: rgba(234,88,12,.2); color: #fb923c; border: 1px solid #ea580c; }
+        .status-fast { background: rgba(220,38,38,.2); color: #f87171; border: 1px solid #dc2626; }
+
+        .rx-input-group label { font-weight: 700; display: block; margin-top: 10px; text-align: left; font-size: 12px; color: #cbd5e1; }
+        .rx-input-group select, .rx-input-group input[type="text"], .rx-input-group input[type="number"], .rx-input-group input[type="time"] {
+            width: 100%; padding: 10px; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--card-inner); color: #fff; font-weight: 600;
+        }
+        .score { font-size: 22px; font-weight: 900; color: #60a5fa; margin-top: 4px; }
+        .btn-copy { width: 100%; padding: 12px; background: var(--primary-light); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; margin-top: 12px; cursor: pointer; }
+        .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; margin-top: 6px; }
+        .fast-item { background: var(--card-inner); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; text-align: left; }
+        .fast-title { font-weight: 800; font-size: 14px; color: #f87171; }
+        .fast-desc { font-size: 11px; color: var(--text-muted); margin: 2px 0 6px; }
+        .watermark { text-align: center; margin-top: 16px; font-size: 11px; color: #64748b; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -43,7 +87,7 @@
         <button class="tab-btn" id="tabFastBtn" onclick="showTab('fast')">⚡ FAST</button>
     </div>
 
-    <!-- หน้าหลัก: มีโลโก้ใหม่ + ปุ่มกล้องวงกลมฝั่งขวา -->
+    <!-- หน้าหลัก: โลโก้ใหม่ + ปุ่มกล้องวงกลมฝั่งขวา -->
     <div id="homeTab" class="card text-left">
         <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -58,8 +102,6 @@
                     <p class="text-[11px] text-amber-400 font-medium leading-tight">มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</p>
                 </div>
             </div>
-
-            <!-- ปุ่มกล้องวงกลมฝั่งขวาบนหน้าหลัก -->
             <button onclick="openCameraFromHome()"
                 class="w-14 h-14 rounded-full bg-gradient-to-br from-red-500 to-orange-500 hover:from-red-400 hover:to-orange-400 text-white shadow-xl shadow-red-600/40 border-2 border-white/30 flex items-center justify-center active:scale-90 transition shrink-0"
                 title="ถ่ายรูปเคสปั๊มลายน้ำ">
@@ -73,10 +115,10 @@
                 <div class="font-bold text-sm">บันทึกเคส</div>
                 <div class="text-[11px] text-slate-400">รูปเบอร์ • รถด้านหน้า/หลัง</div>
             </div>
-            <div class="menu-card" onclick="showTab('rr')"><div class="text-3xl mb-1">🫁</div><div class="font-bold text-sm">นับ RR</div></div>
-            <div class="menu-card" onclick="showTab('gcs')"><div class="text-3xl mb-1">🧠</div><div class="font-bold text-sm">GCS</div></div>
-            <div class="menu-card" onclick="showTab('mp')"><div class="text-3xl mb-1">💪</div><div class="font-bold text-sm">Motor Power</div></div>
-            <div class="menu-card" onclick="showTab('fast')" style="grid-column:span 2"><div class="text-3xl mb-1">⚡</div><div class="font-bold text-sm">FAST Stroke</div></div>
+            <div class="menu-card" onclick="showTab('rr')"><div class="text-3xl mb-1">🫁</div><div class="font-bold text-sm">นับ RR</div><div class="text-[11px] text-slate-400">อัตราการหายใจ</div></div>
+            <div class="menu-card" onclick="showTab('gcs')"><div class="text-3xl mb-1">🧠</div><div class="font-bold text-sm">GCS</div><div class="text-[11px] text-slate-400">EVM Score</div></div>
+            <div class="menu-card" onclick="showTab('mp')"><div class="text-3xl mb-1">💪</div><div class="font-bold text-sm">Motor Power</div><div class="text-[11px] text-slate-400">กำลังแขนขา 4 ข้าง</div></div>
+            <div class="menu-card" onclick="showTab('fast')" style="grid-column:span 2"><div class="text-3xl mb-1">⚡</div><div class="font-bold text-sm">FAST Stroke</div><div class="text-[11px] text-slate-400">คัดกรองโรคหลอดเลือดสมอง</div></div>
         </div>
     </div>
 
@@ -92,7 +134,6 @@
                     <i class="fa-solid fa-trash-can mr-1"></i> ล้างเคส
                 </button>
             </div>
-
             <div class="mt-3 bg-slate-900 rounded-xl p-2.5 border border-slate-700/80">
                 <div class="flex items-center justify-between mb-1.5 text-xs">
                     <span id="gps-status-text" class="text-slate-300">กำลังระบุชื่อสถานที่...</span>
@@ -103,7 +144,6 @@
         </header>
 
         <main class="px-4 py-4 space-y-6 text-left">
-            <!-- คนเจ็บ -->
             <section class="space-y-3">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-bold">
                     <i class="fa-solid fa-user-injured"></i> คนเจ็บ
@@ -129,7 +169,6 @@
 
             <hr class="border-slate-800">
 
-            <!-- คู่กรณี -->
             <section class="space-y-3">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-600/20 border border-orange-500/40 text-orange-300 text-xs font-bold">
                     <i class="fa-solid fa-car-burst"></i> คู่กรณี
@@ -157,10 +196,136 @@
         <input type="file" id="global-file-input" accept="image/*" capture="environment" class="hidden">
     </div>
 
-    <div id="rrTab" class="card" style="display:none;"><p class="text-sm text-slate-300">ใช้หน้า RR จากเวอร์ชันเดิมได้ตามปกติ</p></div>
-    <div id="gcsTab" class="card" style="display:none;"><p class="text-sm text-slate-300">ใช้หน้า GCS จากเวอร์ชันเดิมได้ตามปกติ</p></div>
-    <div id="mpTab" class="card" style="display:none;"><p class="text-sm text-slate-300">ใช้หน้า Motor จากเวอร์ชันเดิมได้ตามปกติ</p></div>
-    <div id="fastTab" class="card" style="display:none;"><p class="text-sm text-slate-300">ใช้หน้า FAST จากเวอร์ชันเดิมได้ตามปกติ</p></div>
+    <!-- RR TAB (ครบถ้วน) -->
+    <div id="rrTab" class="card" style="display:none;">
+        <h2 class="rx-title">🫁 อัตราการหายใจ (RR Counter)</h2>
+        <div class="section-label">กลุ่มผู้ป่วย:</div>
+        <div class="btn-group">
+            <button class="opt-btn active" id="modeAdult" onclick="setMode('adult')">ผู้ใหญ่</button>
+            <button class="opt-btn" id="modeChild" onclick="setMode('child')">เด็ก (1-12ปี)</button>
+            <button class="opt-btn" id="modeInfant" onclick="setMode('infant')">ทารก (&lt;1ปี)</button>
+        </div>
+        <div class="section-label">ระยะเวลาที่นับ:</div>
+        <div class="btn-group">
+            <button class="opt-btn" id="time15" onclick="setTimeMode(15)">15 วิ (x4)</button>
+            <button class="opt-btn active" id="time30" onclick="setTimeMode(30)">30 วิ (x2)</button>
+            <button class="opt-btn" id="time60" onclick="setTimeMode(60)">60 วิ (x1)</button>
+        </div>
+        <div class="timer-display" id="timer">30.0s</div>
+        <button class="start-btn" id="startBtn" onclick="startTimer()">▶ เริ่มจับเวลา</button>
+        <button class="tap-btn" id="tapBtn" onclick="registerTap()" disabled>
+            แตะตามจังหวะหายใจ<br>
+            <span style="font-size:13px;font-weight:normal;">(นับได้: <span id="tapCount" style="font-weight:bold;">0</span> ครั้ง)</span>
+        </button>
+        <button class="reset-btn" onclick="resetAll()">↺ รีเซ็ต / เริ่มใหม่</button>
+        <div class="result-box">
+            <div class="result-item"><span>นับสดได้:</span><strong id="rawCount" style="color:white;">- ครั้ง</strong></div>
+            <div class="result-item"><span>การคำนวณ:</span><strong id="calcText" style="color:white;">-</strong></div>
+            <div class="result-item result-main"><span>อัตราการหายใจ (RR):</span><span id="finalRR">- ครั้ง/นาที</span></div>
+            <div id="statusAlert" class="status-alert"></div>
+        </div>
+    </div>
+
+    <!-- GCS TAB (ครบถ้วน) -->
+    <div id="gcsTab" class="card rx-input-group" style="display:none;">
+        <h2 class="rx-title">🧠 EVM / GCS Calculator</h2>
+        <label>ชื่อผู้ป่วย / รหัสเคส (ถ้ามี):</label>
+        <input type="text" id="patientName" placeholder="ระบุชื่อหรือรหัสเคส" oninput="updateResult()">
+        <div class="btn-group" style="margin-top:12px;">
+            <button class="opt-btn active" id="btnText" onclick="switchGcsMode('text')">เลือกข้อความ</button>
+            <button class="opt-btn" id="btnManual" onclick="switchGcsMode('manual')">กรอกตัวเลข</button>
+        </div>
+        <div id="textMode">
+            <label>Eye Opening (E - การลืมตา):</label>
+            <select id="e_text" onchange="calculateText()">
+                <option value="4">E4 - ลืมตาได้เอง</option>
+                <option value="3">E3 - ลืมตาเมื่อเรียก</option>
+                <option value="2">E2 - ลืมตาเมื่อเจ็บ</option>
+                <option value="1">E1 - ไม่ตอบสนอง / ตาไม่เปิด</option>
+                <option value="1-EC">EC - ตาปิดเกร็ง / มีผ้าปิดตา (Score=1)</option>
+            </select>
+            <label>Verbal Response (V - การพูดคุย):</label>
+            <select id="v_text" onchange="calculateText()">
+                <option value="5">V5 - พูดคุยรู้เรื่อง ไม่สับสน</option>
+                <option value="4">V4 - พูดคุยได้แต่สับสน</option>
+                <option value="3">V3 - พูดเป็นคำๆ ไม่เป็นประโยค</option>
+                <option value="2">V2 - ส่งเสียงอืออา ไม่เป็นคำพูด</option>
+                <option value="1">V1 - ไม่ส่งเสียงใดๆ</option>
+                <option value="1-VT">VT - ใส่ท่อเจาะคอ Tracheostomy (Score=1)</option>
+                <option value="1-ETT">ETT - ใส่ท่อช่วยหายใจทางปาก (Score=1)</option>
+            </select>
+            <label>Motor Response (M - การเคลื่อนไหว):</label>
+            <select id="m_text" onchange="calculateText()">
+                <option value="6">M6 - ทำตามคำสั่งได้ถูกต้อง</option>
+                <option value="5">M5 - ทราบตำแหน่งที่เจ็บ (Localize pain)</option>
+                <option value="4">M4 - ชักแขนขาหนีความเจ็บ (Withdrawal)</option>
+                <option value="3">M3 - แขนงอผิดปกติ (Decorticate)</option>
+                <option value="2">M2 - แขนเหยียดเกร็ง (Decerebrate)</option>
+                <option value="1">M1 - ไม่ตอบสนองใดๆ</option>
+            </select>
+        </div>
+        <div id="manualMode" style="display:none;">
+            <label>E Score (1-4):</label><input type="number" id="e_num" min="1" max="4" value="4" oninput="calculateManual()">
+            <label>V Score (1-5):</label><input type="number" id="v_num" min="1" max="5" value="5" oninput="calculateManual()">
+            <label>M Score (1-6):</label><input type="number" id="m_num" min="1" max="6" value="6" oninput="calculateManual()">
+        </div>
+        <div class="result-box" style="text-align:center;">
+            <div>ค่าคะแนนแยก: <span id="breakdown" style="font-weight:bold;color:#60a5fa;">E4 V5 M6</span></div>
+            <div class="score">คะแนนรวม: <span id="totalScore">15</span> / 15</div>
+        </div>
+        <button class="btn-copy" id="copyBtn" onclick="copyResult()">📋 ก๊อปปี้รายงานผล GCS</button>
+    </div>
+
+    <!-- MOTOR POWER TAB (ครบถ้วน) -->
+    <div id="mpTab" class="card rx-input-group" style="display:none;">
+        <h2 class="rx-title">💪 Motor Power Evaluation</h2>
+        <div class="mp-grid">
+            <div><label>แขนขวา (RA):</label><select id="mp_ra" onchange="updateMotorPower()"><option value="5">Grade 5</option><option value="4">Grade 4</option><option value="3">Grade 3</option><option value="2">Grade 2</option><option value="1">Grade 1</option><option value="0">Grade 0</option></select></div>
+            <div><label>แขนซ้าย (LA):</label><select id="mp_la" onchange="updateMotorPower()"><option value="5">Grade 5</option><option value="4">Grade 4</option><option value="3">Grade 3</option><option value="2">Grade 2</option><option value="1">Grade 1</option><option value="0">Grade 0</option></select></div>
+            <div><label>ขาขวา (RL):</label><select id="mp_rl" onchange="updateMotorPower()"><option value="5">Grade 5</option><option value="4">Grade 4</option><option value="3">Grade 3</option><option value="2">Grade 2</option><option value="1">Grade 1</option><option value="0">Grade 0</option></select></div>
+            <div><label>ขาซ้าย (LL):</label><select id="mp_ll" onchange="updateMotorPower()"><option value="5">Grade 5</option><option value="4">Grade 4</option><option value="3">Grade 3</option><option value="2">Grade 2</option><option value="1">Grade 1</option><option value="0">Grade 0</option></select></div>
+        </div>
+        <div class="result-box">
+            <div class="result-item"><span>แขนขวา (RA):</span><strong id="res_ra" style="color:white;">Grade 5</strong></div>
+            <div class="result-item"><span>แขนซ้าย (LA):</span><strong id="res_la" style="color:white;">Grade 5</strong></div>
+            <div class="result-item"><span>ขาขวา (RL):</span><strong id="res_rl" style="color:white;">Grade 5</strong></div>
+            <div class="result-item"><span>ขาซ้าย (LL):</span><strong id="res_ll" style="color:white;">Grade 5</strong></div>
+            <div class="result-item result-main"><span>สรุปผล:</span><span id="mpSummary" style="font-size:14px;color:#4ade80;">ปกติทุกส่วน (5/5)</span></div>
+        </div>
+        <button class="btn-copy" id="copyMpBtn" style="background:var(--accent-green);" onclick="copyMpResult()">📋 ก๊อปปี้รายงาน Motor Power</button>
+    </div>
+
+    <!-- FAST TAB (ครบถ้วน) -->
+    <div id="fastTab" class="card rx-input-group" style="display:none;">
+        <h2 class="rx-title">⚡ FAST Stroke Screening</h2>
+        <div class="fast-item">
+            <div class="fast-title">F - Face Drooping</div>
+            <div class="fast-desc">ยิ้มแล้วมุมปากตก หรือหน้าเบี้ยวครึ่งซีก</div>
+            <select id="fast_f" onchange="updateFastScreen()"><option value="0">🟢 ปกติ</option><option value="1">🔴 ผิดปกติ</option></select>
+        </div>
+        <div class="fast-item">
+            <div class="fast-title">A - Arm Weakness</div>
+            <div class="fast-desc">ยกแขนสองข้างขึ้น 10 วินาที แล้วตก 1 ข้าง</div>
+            <select id="fast_a" onchange="updateFastScreen()"><option value="0">🟢 ปกติ</option><option value="1">🔴 ผิดปกติ</option></select>
+        </div>
+        <div class="fast-item">
+            <div class="fast-title">S - Speech Difficulty</div>
+            <div class="fast-desc">พูดอ้อแอ้ หรือฟังไม่เข้าใจ</div>
+            <select id="fast_s" onchange="updateFastScreen()"><option value="0">🟢 ปกติ</option><option value="1">🔴 ผิดปกติ</option></select>
+        </div>
+        <div class="fast-item">
+            <div class="fast-title">T - Time (เวลาเริ่มมีอาการ)</div>
+            <input type="time" id="fast_t" onchange="updateFastScreen()">
+        </div>
+        <div class="result-box">
+            <div class="result-item"><span>ผลคัดกรอง:</span><strong id="fastResultText" style="color:#4ade80;">ไม่พบอาการสงสัย STROKE</strong></div>
+            <div class="result-item"><span>เวลาที่มีอาการ (LKN):</span><strong id="fastTimeText" style="color:white;">ไม่ได้ระบุ</strong></div>
+            <div class="result-item result-main"><span>คำแนะนำ BLS:</span><span id="fastAction" style="font-size:13px;color:#4ade80;">ประเมินสัญญาณชีพตามปกติ</span></div>
+        </div>
+        <button class="btn-copy" id="copyFastBtn" style="background:var(--accent-red);" onclick="copyFastResult()">🚨 ก๊อปปี้รายงาน FAST</button>
+    </div>
+
+    <div class="watermark">RescueX Emergency System • มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</div>
 </div>
 
 <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-all"></div>
@@ -375,6 +540,137 @@ function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.remove('opacity-0');
     setTimeout(() => el.classList.add('opacity-0'), 2200);
+}
+
+// RR
+let count = 0, selectedTime = 30, selectedMode = 'adult', timeLeft = 30.0, timerInterval = null, isRunning = false;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(freq, duration) {
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch(e){}
+}
+function setMode(mode) {
+    if (isRunning) return; selectedMode = mode;
+    ['modeAdult','modeChild','modeInfant'].forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById(mode === 'adult' ? 'modeAdult' : mode === 'child' ? 'modeChild' : 'modeInfant').classList.add('active');
+}
+function setTimeMode(sec) {
+    if (isRunning) return; selectedTime = sec; timeLeft = sec;
+    document.getElementById('timer').innerText = `${sec.toFixed(1)}s`;
+    ['time15','time30','time60'].forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById('time'+sec).classList.add('active');
+}
+function startTimer() {
+    if (isRunning) return; isRunning = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('tapBtn').disabled = false;
+    const startTime = Date.now(), total = selectedTime * 1000;
+    timerInterval = setInterval(() => {
+        const rem = Math.max(0, total - (Date.now() - startTime));
+        timeLeft = (rem / 1000).toFixed(1);
+        document.getElementById('timer').innerText = `${timeLeft}s`;
+        if (rem <= 0) finishCounting();
+    }, 100);
+}
+function registerTap() {
+    if (isRunning && timeLeft > 0) { count++; document.getElementById('tapCount').innerText = count; playSound(600, 0.05); }
+}
+function finishCounting() {
+    clearInterval(timerInterval); isRunning = false;
+    document.getElementById('tapBtn').disabled = true;
+    document.getElementById('timer').innerText = 'หมดเวลา!';
+    playSound(880, 0.4);
+    const mult = 60 / selectedTime, finalVal = count * mult;
+    document.getElementById('rawCount').innerText = `${count} ครั้งใน ${selectedTime}s`;
+    document.getElementById('calcText').innerText = `${count} × ${mult} (x${mult})`;
+    document.getElementById('finalRR').innerText = `${finalVal} ครั้ง/นาที`;
+    const alertBox = document.getElementById('statusAlert');
+    alertBox.style.display = 'block'; alertBox.className = 'status-alert';
+    let minN = 12, maxN = 20;
+    if (selectedMode === 'child') { minN = 18; maxN = 30; } else if (selectedMode === 'infant') { minN = 30; maxN = 50; }
+    if (finalVal < minN) { alertBox.classList.add('status-slow'); alertBox.innerText = '🟠 หายใจช้ากว่าปกติ (Bradypnea)'; }
+    else if (finalVal <= maxN) { alertBox.classList.add('status-normal'); alertBox.innerText = '🟢 อัตราการหายใจปกติ (Normal)'; }
+    else { alertBox.classList.add('status-fast'); alertBox.innerText = '🔴 หายใจเร็วผิดปกติ / หอบ (Tachypnea)'; }
+}
+function resetAll() {
+    clearInterval(timerInterval); count = 0; timeLeft = selectedTime; isRunning = false;
+    document.getElementById('timer').innerText = `${selectedTime.toFixed(1)}s`;
+    document.getElementById('tapCount').innerText = '0';
+    document.getElementById('rawCount').innerText = '- ครั้ง';
+    document.getElementById('calcText').innerText = '-';
+    document.getElementById('finalRR').innerText = '- ครั้ง/นาที';
+    document.getElementById('statusAlert').style.display = 'none';
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('tapBtn').disabled = true;
+}
+
+// GCS
+let eLabel='E4', vLabel='V5', mLabel='M6', currentE=4, currentV=5, currentM=6, currentTotal=15;
+function switchGcsMode(mode) {
+    document.getElementById('textMode').style.display = mode==='text'?'block':'none';
+    document.getElementById('manualMode').style.display = mode==='manual'?'block':'none';
+    document.getElementById('btnText').classList.toggle('active', mode==='text');
+    document.getElementById('btnManual').classList.toggle('active', mode==='manual');
+    mode==='text'?calculateText():calculateManual();
+}
+function calculateText() {
+    const eVal=document.getElementById('e_text').value, vVal=document.getElementById('v_text').value, mVal=document.getElementById('m_text').value;
+    currentE = eVal==='1-EC'?1:parseInt(eVal); eLabel = eVal==='1-EC'?'EC':`E${currentE}`;
+    if (vVal==='1-VT'){currentV=1;vLabel='VT';} else if (vVal==='1-ETT'){currentV=1;vLabel='ETT';} else {currentV=parseInt(vVal);vLabel=`V${currentV}`;}
+    currentM = parseInt(mVal); mLabel = `M${currentM}`; updateResult();
+}
+function calculateManual() {
+    currentE=parseInt(document.getElementById('e_num').value)||0; currentV=parseInt(document.getElementById('v_num').value)||0; currentM=parseInt(document.getElementById('m_num').value)||0;
+    eLabel=`E${currentE}`; vLabel=`V${currentV}`; mLabel=`M${currentM}`; updateResult();
+}
+function updateResult() {
+    currentTotal=currentE+currentV+currentM;
+    document.getElementById('breakdown').innerText=`${eLabel} ${vLabel} ${mLabel}`;
+    document.getElementById('totalScore').innerText=currentTotal;
+}
+function copyResult() {
+    const name=document.getElementById('patientName').value.trim();
+    navigator.clipboard.writeText(`🚨 รายงานผล EVM / GCS 🚨\n${name?`ชื่อ/เคส: ${name}\n`:''}คะแนนแยก: ${eLabel} ${vLabel} ${mLabel}\nคะแนนรวม: ${currentTotal}/15 คะแนน`).then(()=>{
+        const b=document.getElementById('copyBtn'); b.innerText='✅ ก๊อปปี้เรียบร้อย!'; setTimeout(()=>b.innerText='📋 ก๊อปปี้รายงานผล GCS',2000);
+    });
+}
+
+// Motor Power
+function updateMotorPower() {
+    const ra=document.getElementById('mp_ra').value, la=document.getElementById('mp_la').value, rl=document.getElementById('mp_rl').value, ll=document.getElementById('mp_ll').value;
+    res_ra.innerText=`Grade ${ra}`; res_la.innerText=`Grade ${la}`; res_rl.innerText=`Grade ${rl}`; res_ll.innerText=`Grade ${ll}`;
+    const ok = ra==='5'&&la==='5'&&rl==='5'&&ll==='5';
+    mpSummary.innerText = ok?'ปกติทุกส่วน (5/5)':'มีภาวะอ่อนแรง (Motor Weakness)';
+    mpSummary.style.color = ok?'#4ade80':'#f87171';
+}
+function copyMpResult() {
+    const name=document.getElementById('patientName').value.trim();
+    navigator.clipboard.writeText(`💪 รายงานผล Motor Power 💪\n${name?`ชื่อ/เคส: ${name}\n`:''}RA: Grade ${mp_ra.value}\nLA: Grade ${mp_la.value}\nRL: Grade ${mp_rl.value}\nLL: Grade ${mp_ll.value}`).then(()=>{
+        const b=document.getElementById('copyMpBtn'); b.innerText='✅ ก๊อปปี้เรียบร้อย!'; setTimeout(()=>b.innerText='📋 ก๊อปปี้รายงาน Motor Power',2000);
+    });
+}
+
+// FAST
+function updateFastScreen() {
+    const pos = fast_f.value==='1'||fast_a.value==='1'||fast_s.value==='1';
+    fastTimeText.innerText = fast_t.value?`${fast_t.value} น.`:'ไม่ได้ระบุ';
+    fastResultText.innerText = pos?'🚨 สงสัย STROKE (Fast positive)':'ปกติ (Fast negative)';
+    fastResultText.style.color = pos?'#f87171':'#4ade80';
+    fastAction.innerText = pos?'⚡ แจ้ง 1669/ศูนย์สั่งการ Stroke Fast Track ด่วน!':'ประเมินสัญญาณชีพตามปกติ';
+    fastAction.style.color = pos?'#f87171':'#4ade80';
+}
+function copyFastResult() {
+    const name=document.getElementById('patientName').value.trim();
+    const pos = fast_f.value==='1'||fast_a.value==='1'||fast_s.value==='1';
+    navigator.clipboard.writeText(`${pos?'🚨 [STROKE ALERT]':'🟢 [FAST NEGATIVE]'}\n${name?`ชื่อ/เคส: ${name}\n`:''}F: ${fast_f.value==='1'?'ผิดปกติ':'ปกติ'}\nA: ${fast_a.value==='1'?'ผิดปกติ':'ปกติ'}\nS: ${fast_s.value==='1'?'ผิดปกติ':'ปกติ'}\nT: ${fast_t.value||'ไม่ระบุ'} น.`).then(()=>{
+        const b=document.getElementById('copyFastBtn'); b.innerText='✅ ก๊อปปี้เรียบร้อย!'; setTimeout(()=>b.innerText='🚨 ก๊อปปี้รายงาน FAST',2000);
+    });
 }
 </script>
 </body>
