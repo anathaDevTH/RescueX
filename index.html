@@ -73,6 +73,25 @@
         .fast-title { font-weight: 800; font-size: 14px; color: #f87171; }
         .fast-desc { font-size: 11px; color: var(--text-muted); margin: 2px 0 6px; }
         .watermark { text-align: center; margin-top: 16px; font-size: 11px; color: #64748b; font-weight: 700; }
+
+        /* AI ID Card Camera Modal */
+        #id-ai-modal { position: fixed; inset: 0; z-index: 90; background: #000; display: none; flex-direction: column; }
+        #id-ai-modal.active { display: flex; }
+        .id-cam-stage { position: relative; flex: 1; overflow: hidden; background: #000; display: flex; align-items: center; justify-content: center; }
+        #id-cam-video { width: 100%; height: 100%; object-fit: cover; }
+        .id-mask-overlay { position: inset: 0; position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
+        .id-top-badge { background: rgba(255,255,255,0.94); color: #090d16; font-weight: 800; font-size: 18px; padding: 6px 20px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+        .id-frame-box {
+            position: relative; width: 92%; max-width: 440px; aspect-ratio: 1.586 / 1;
+            border-radius: 18px; border: 3px solid #facc15;
+            box-shadow: 0 0 0 9999px rgba(0,0,0,0.58), 0 0 28px rgba(250,204,21,0.35);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .id-frame-box.ready { border-color: #22c55e; box-shadow: 0 0 0 9999px rgba(0,0,0,0.52), 0 0 32px rgba(34,197,94,0.55); }
+        .id-frame-box.bad { border-color: #ef4444; box-shadow: 0 0 0 9999px rgba(0,0,0,0.62), 0 0 28px rgba(239,68,68,0.45); }
+        .id-corner { position: absolute; width: 26px; height: 26px; border-color: inherit; border-style: solid; }
+        .id-ai-hud { margin-top: 14px; background: rgba(9,13,22,0.88); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 10px 14px; width: 92%; max-width: 440px; text-align: center; }
+        .id-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 11px; color: #cbd5e1; }
     </style>
 </head>
 <body>
@@ -328,6 +347,50 @@
     <div class="watermark">RescueX Emergency System • มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม</div>
 </div>
 
+<!-- AI ID Card Live Camera Modal -->
+<div id="id-ai-modal">
+    <div class="bg-slate-950 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="text-left">
+            <div class="text-sm font-bold text-white">AI ตรวจจับกรอบบัตรประชาชน</div>
+            <div id="id-cam-sub" class="text-[11px] text-amber-400">หมวด: ผู้บาดเจ็บ</div>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="switchIdCamera()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+            <button onclick="closeIdAiCamera()" class="px-3 py-1.5 rounded-xl bg-red-600/30 border border-red-500/50 text-red-200 text-xs font-bold">
+                ปิด
+            </button>
+        </div>
+    </div>
+
+    <div class="id-cam-stage">
+        <video id="id-cam-video" autoplay playsinline muted></video>
+        <div class="id-mask-overlay">
+            <div id="id-ai-top-label" class="id-top-badge">ผู้บาดเจ็บ</div>
+            <div id="id-frame-box" class="id-frame-box"></div>
+            <div class="id-ai-hud">
+                <div id="id-ai-status" class="text-sm font-bold text-amber-300">กำลังเปิดกล้องและวิเคราะห์กรอบ...</div>
+                <div class="id-metrics">
+                    <div id="metric-light" class="bg-slate-900/90 rounded-lg py-1 px-2">แสง: -</div>
+                    <div id="metric-sharp" class="bg-slate-900/90 rounded-lg py-1 px-2">คมชัด: -</div>
+                    <div id="metric-edge" class="bg-slate-900/90 rounded-lg py-1 px-2">ขอบบัตร: -</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-950 border-t border-slate-800 px-4 py-3 space-y-2">
+        <button id="id-capture-btn" onclick="captureIdFromAiCamera()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
+            <i class="fa-solid fa-camera mr-1"></i> ถ่ายบัตรประชาชน (ปั๊มป้ายด้านบนอัตโนมัติ)
+        </button>
+        <button onclick="fallbackUploadId()" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
+            เลือกรูป / เปิดกล้องระบบสำรอง
+        </button>
+    </div>
+    <canvas id="id-ai-work-canvas" class="hidden"></canvas>
+</div>
+
 <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white text-xs px-4 py-2.5 rounded-full opacity-0 pointer-events-none transition-all"></div>
 
 <script>
@@ -349,6 +412,12 @@ const SLOT_CONFIG = {
     ]
 };
 let appState = { placeName:'', images:{}, phoneImages:{ patient:null, counter:null }, activeSlotId:null };
+
+// AI ID Card Camera State
+let idCamStream = null;
+let idCamRaf = null;
+let idCamFacing = 'environment';
+let idCamSlotId = null;
 
 window.onload = () => {
     renderSlots('patient');
@@ -498,6 +567,7 @@ function renderSlots(category) {
     const container = document.getElementById(`slots-${category}`);
     container.innerHTML = SLOT_CONFIG[category].map(slot => {
         const imgData = appState.images[slot.id];
+        const isId = slot.id === 'p_id' || slot.id === 'c_id';
         return `
         <div class="bg-slate-800/70 rounded-2xl p-3 border border-slate-700/80">
             <div class="flex items-center justify-between mb-2">
@@ -511,7 +581,9 @@ function renderSlots(category) {
                     <button onclick="shareSingleImage('${slot.id}','${slot.badge}')" class="flex-1 py-2 rounded-xl bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold">แชร์รูปนี้</button>
                 </div>
             ` : `
-                <button onclick="triggerUpload('${slot.id}')" class="w-full py-5 border-2 border-dashed border-slate-600 rounded-xl bg-slate-900/60 text-xs text-slate-300">แตะเพื่อถ่ายรูป (${slot.topLabel ? 'ป้ายด้านบน: ' + slot.topLabel : 'ปั๊มลายน้ำอัตโนมัติ'})</button>
+                <button onclick="triggerUpload('${slot.id}')" class="w-full py-5 border-2 border-dashed border-slate-600 rounded-xl bg-slate-900/60 text-xs text-slate-300">
+                    ${isId ? `AI กรอบถ่ายบัตร (${slot.topLabel})` : 'แตะเพื่อถ่ายรูป (ปั๊มลายน้ำอัตโนมัติ)'}
+                </button>
             `}
         </div>`;
     }).join('');
@@ -519,65 +591,234 @@ function renderSlots(category) {
 
 function triggerUpload(slotId) {
     appState.activeSlotId = slotId;
+    if (slotId === 'p_id' || slotId === 'c_id') {
+        openIdAiCamera(slotId);
+        return;
+    }
     const inp = document.getElementById('global-file-input');
     inp.value = ''; inp.click();
+}
+
+function fallbackUploadId() {
+    closeIdAiCamera(false);
+    const inp = document.getElementById('global-file-input');
+    inp.value = ''; inp.click();
+}
+
+async function openIdAiCamera(slotId) {
+    idCamSlotId = slotId;
+    const category = slotId.startsWith('p_') ? 'patient' : 'counter';
+    const slot = SLOT_CONFIG[category].find(s => s.id === slotId);
+    const topLabel = slot?.topLabel || (category === 'patient' ? 'ผู้บาดเจ็บ' : 'คู่กรณี');
+
+    document.getElementById('id-cam-sub').textContent = `หมวด: ${topLabel} • AI ตรวจจับแสง/ความคมชัด/กรอบ`;
+    document.getElementById('id-ai-top-label').textContent = topLabel;
+    document.getElementById('id-ai-modal').classList.add('active');
+
+    await startIdStream();
+}
+
+async function startIdStream() {
+    stopIdStreamOnly();
+    const video = document.getElementById('id-cam-video');
+    const statusEl = document.getElementById('id-ai-status');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'เบราว์เซอร์ไม่รองรับกล้องสด กดปุ่มด้านล่างเพื่อถ่าย/เลือกรูป';
+        return;
+    }
+    try {
+        idCamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: idCamFacing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+        });
+        video.srcObject = idCamStream;
+        await video.play();
+        statusEl.textContent = 'จัดบัตรให้อยู่ในกรอบ AI...';
+        runIdAiLoop();
+    } catch {
+        statusEl.textContent = 'เปิดกล้องสดไม่ได้ (ต้องใช้ HTTPS/อนุญาตกล้อง) กดปุ่มสำรองด้านล่าง';
+    }
+}
+
+function switchIdCamera() {
+    idCamFacing = idCamFacing === 'environment' ? 'user' : 'environment';
+    startIdStream();
+}
+
+function stopIdStreamOnly() {
+    if (idCamRaf) { cancelAnimationFrame(idCamRaf); idCamRaf = null; }
+    if (idCamStream) {
+        idCamStream.getTracks().forEach(t => t.stop());
+        idCamStream = null;
+    }
+}
+
+function closeIdAiCamera(clearSlot = true) {
+    stopIdStreamOnly();
+    document.getElementById('id-ai-modal').classList.remove('active');
+    if (clearSlot) idCamSlotId = null;
+}
+
+function runIdAiLoop() {
+    const video = document.getElementById('id-cam-video');
+    const canvas = document.getElementById('id-ai-work-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const frameBox = document.getElementById('id-frame-box');
+    const statusEl = document.getElementById('id-ai-status');
+    const lightEl = document.getElementById('metric-light');
+    const sharpEl = document.getElementById('metric-sharp');
+    const edgeEl = document.getElementById('metric-edge');
+
+    const w = 160, h = 100;
+    canvas.width = w; canvas.height = h;
+    let lastTick = 0;
+
+    const tick = (now) => {
+        if (!idCamStream) return;
+        if (now - lastTick >= 140 && video.readyState >= 2) {
+            lastTick = now;
+            ctx.drawImage(video, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+
+            // คำนวณความสว่างเฉลี่ย (Luminance)
+            let lumSum = 0;
+            const gray = new Float32Array(w * h);
+            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+                const g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                gray[p] = g;
+                lumSum += g;
+            }
+            const avgLum = lumSum / (w * h);
+
+            // คำนวณความคมชัด (Gradient variance) & ขอบบัตรในกรอบกลาง
+            let gradSum = 0, gradSq = 0, borderEdge = 0, borderSamples = 0, n = 0;
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const idx = y * w + x;
+                    const gx = Math.abs(gray[idx + 1] - gray[idx - 1]);
+                    const gy = Math.abs(gray[idx + w] - gray[idx - w]);
+                    const mag = gx + gy;
+                    gradSum += mag;
+                    gradSq += mag * mag;
+                    n++;
+
+                    const nearBorder = (y >= 14 && y <= 18) || (y >= 82 && y <= 86) || (x >= 10 && x <= 14) || (x >= 146 && x <= 150);
+                    if (nearBorder) {
+                        borderSamples++;
+                        if (mag > 42) borderEdge++;
+                    }
+                }
+            }
+            const meanGrad = gradSum / n;
+            const sharpness = Math.max(0, (gradSq / n) - meanGrad * meanGrad);
+            const edgeRatio = borderSamples ? (borderEdge / borderSamples) : 0;
+
+            const lightOk = avgLum >= 68 && avgLum <= 228;
+            const sharpOk = sharpness >= 240;
+            const edgeOk = edgeRatio >= 0.11;
+
+            lightEl.textContent = avgLum < 68 ? 'แสง: มืดไป' : avgLum > 228 ? 'แสง: จ้าไป' : 'แสง: พอดี';
+            sharpEl.textContent = sharpOk ? 'คมชัด: ดี' : 'คมชัด: เบลอ';
+            edgeEl.textContent = edgeOk ? 'ขอบบัตร: พบ' : 'ขอบบัตร: ปรับมุม';
+
+            frameBox.classList.remove('ready', 'bad');
+            if (lightOk && sharpOk && edgeOk) {
+                frameBox.classList.add('ready');
+                statusEl.className = 'text-sm font-bold text-emerald-400';
+                statusEl.textContent = 'พร้อมถ่าย! ภาพชัด แสงพอดี และอยู่ในกรอบ';
+            } else if (!lightOk) {
+                frameBox.classList.add('bad');
+                statusEl.className = 'text-sm font-bold text-red-400';
+                statusEl.textContent = avgLum < 68 ? 'หาที่แสงสว่างเพิ่ม หรือเปิดไฟฉาย' : 'ลดแสงสะท้อน/เลี่ยงแสงจ้า';
+            } else if (!sharpOk) {
+                frameBox.classList.add('bad');
+                statusEl.className = 'text-sm font-bold text-amber-300';
+                statusEl.textContent = 'ภาพไม่ชัด/เบลอ กรุณาถือกล้องให้นิ่ง';
+            } else {
+                statusEl.className = 'text-sm font-bold text-amber-300';
+                statusEl.textContent = 'ขยับบัตรให้เต็มกรอบ AI ทั้ง 4 ด้าน';
+            }
+        }
+        idCamRaf = requestAnimationFrame(tick);
+    };
+    idCamRaf = requestAnimationFrame(tick);
+}
+
+async function captureIdFromAiCamera() {
+    const video = document.getElementById('id-cam-video');
+    const slotId = idCamSlotId;
+    if (!video || !slotId || video.readyState < 2) {
+        return fallbackUploadId();
+    }
+    const rawCanvas = document.createElement('canvas');
+    rawCanvas.width = video.videoWidth || 1280;
+    rawCanvas.height = video.videoHeight || 720;
+    rawCanvas.getContext('2d').drawImage(video, 0, 0, rawCanvas.width, rawCanvas.height);
+    const dataUrl = rawCanvas.toDataURL('image/jpeg', 0.92);
+    closeIdAiCamera(true);
+    await saveProcessedImage(slotId, dataUrl);
 }
 
 async function handleFileSelected(e) {
     const file = e.target.files[0];
     const slotId = appState.activeSlotId;
     if (!file || !slotId) return;
-    const category = slotId.startsWith('p_') ? 'patient' : 'counter';
-    const slot = SLOT_CONFIG[category].find(s => s.id === slotId);
     const reader = new FileReader();
     reader.onload = async (ev) => {
-        const img = await loadImage(ev.target.result);
-        const canvas = document.createElement('canvas');
-        const maxW = 1280;
-        let w = img.width, h = img.height;
-        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
-        canvas.width = w; canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const isIdCard = slotId === 'p_id' || slotId === 'c_id';
-        if (isIdCard) {
-            // บัตรประชาชน: ไม่ใส่ลายน้ำด้านล่าง แต่ใส่ป้ายด้านบนตามหมวด (ผู้บาดเจ็บ / คู่กรณี)
-            const label = slot.topLabel || (category === 'patient' ? 'ผู้บาดเจ็บ' : 'คู่กรณี');
-            const fontSize = Math.max(28, Math.round(w * 0.045));
-            ctx.font = `700 ${fontSize}px Kanit,sans-serif`;
-            const textW = ctx.measureText(label).width;
-            const padX = Math.round(fontSize * 0.55);
-            const boxW = textW + padX * 2;
-            const boxH = Math.round(fontSize * 1.45);
-            const boxX = Math.round((w - boxW) / 2);
-            const boxY = Math.round(h * 0.05);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.92)';
-            roundRect(ctx, boxX, boxY, boxW, boxH, 12);
-            ctx.fill();
-
-            ctx.fillStyle = '#090d16';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(label, w / 2, boxY + boxH / 2 + 1);
-        } else {
-            const barH = Math.max(44, Math.round(h * 0.08));
-            ctx.fillStyle = 'rgba(9,13,22,0.78)';
-            ctx.fillRect(0, h - barH, w, barH);
-            const loc = document.getElementById('location-input').value.trim() || appState.placeName || 'ไม่ระบุสถานที่';
-            ctx.fillStyle = '#fbbf24';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'alphabetic';
-            ctx.font = `700 ${Math.max(14, Math.round(w*0.022))}px Kanit,sans-serif`;
-            ctx.fillText(`${slot.badge} • ${loc}`, 14, h - barH * 0.35);
-        }
-
-        appState.images[slotId] = { dataUrl: canvas.toDataURL('image/jpeg', 0.88), badge: slot.badge };
-        renderSlots(category);
-        showToast(isIdCard ? `บันทึกรูปบัตร ปชช. (${slot.topLabel}) แล้ว` : 'บันทึกรูปพร้อมลายน้ำแล้ว');
+        await saveProcessedImage(slotId, ev.target.result);
     };
     reader.readAsDataURL(file);
+}
+
+async function saveProcessedImage(slotId, srcDataUrl) {
+    const category = slotId.startsWith('p_') ? 'patient' : 'counter';
+    const slot = SLOT_CONFIG[category].find(s => s.id === slotId);
+    const img = await loadImage(srcDataUrl);
+    const canvas = document.createElement('canvas');
+    const maxW = 1280;
+    let w = img.width, h = img.height;
+    if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const isIdCard = slotId === 'p_id' || slotId === 'c_id';
+    if (isIdCard) {
+        // บัตรประชาชน: ไม่ใส่ลายน้ำด้านล่าง แต่ใส่ป้ายด้านบนตามหมวด (ผู้บาดเจ็บ / คู่กรณี)[span_1](start_span)[span_1](end_span)
+        const label = slot.topLabel || (category === 'patient' ? 'ผู้บาดเจ็บ' : 'คู่กรณี');
+        const fontSize = Math.max(28, Math.round(w * 0.045));
+        ctx.font = `700 ${fontSize}px Kanit,sans-serif`;
+        const textW = ctx.measureText(label).width;
+        const padX = Math.round(fontSize * 0.55);
+        const boxW = textW + padX * 2;
+        const boxH = Math.round(fontSize * 1.45);
+        const boxX = Math.round((w - boxW) / 2);
+        const boxY = Math.round(h * 0.05);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        roundRect(ctx, boxX, boxY, boxW, boxH, 12);
+        ctx.fill();
+
+        ctx.fillStyle = '#090d16';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, w / 2, boxY + boxH / 2 + 1);
+    } else {
+        const barH = Math.max(44, Math.round(h * 0.08));
+        ctx.fillStyle = 'rgba(9,13,22,0.78)';
+        ctx.fillRect(0, h - barH, w, barH);
+        const loc = document.getElementById('location-input').value.trim() || appState.placeName || 'ไม่ระบุสถานที่';
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `700 ${Math.max(14, Math.round(w*0.022))}px Kanit,sans-serif`;
+        ctx.fillText(`${slot.badge} • ${loc}`, 14, h - barH * 0.35);
+    }
+
+    appState.images[slotId] = { dataUrl: canvas.toDataURL('image/jpeg', 0.88), badge: slot.badge };
+    renderSlots(category);
+    showToast(isIdCard ? `บันทึกรูปบัตร ปชช. (${slot.topLabel}) แล้ว` : 'บันทึกรูปพร้อมลายน้ำแล้ว');
 }
 
 async function dataUrlToFile(dataUrl, name) {
