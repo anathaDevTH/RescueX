@@ -621,6 +621,7 @@
 
 <script>
 const UNIT_NAME = "มูลนิธิสยามรวมใจ(ปู่อินทร์)จุดสายไหม";
+const CHECK_RIGHTS_URL = "https://fdh.moph.go.th/inscl/";
 const SLOT_CONFIG = {
     patient: [
         { id:'p_id', label:'รูปบัตรประชาชน', badge:'[ผู้บาดเจ็บ - บัตร ปชช.]', topLabel:'ผู้บาดเจ็บ', mode:'id' },
@@ -697,6 +698,20 @@ function copyIdCard(category) {
     } else {
         fallbackCopyText(textToCopy);
     }
+}
+
+function openCheckRights(category) {
+    const input = document.getElementById(category === 'patient' ? 'p-idcard' : 'c-idcard');
+    const digits = (input.value || '').replace(/\D/g, '');
+    if (digits) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(digits).catch(() => {});
+        }
+        showToast(`คัดลอกเลข ${digits} แล้ว กำลังเปิดเว็บเช็กสิทธิ...`);
+    } else {
+        showToast('กำลังเปิดเว็บเช็กสิทธิ...');
+    }
+    window.open(CHECK_RIGHTS_URL, '_blank', 'noopener,noreferrer');
 }
 
 function fallbackCopyText(text) {
@@ -845,6 +860,11 @@ function renderSlots(category) {
                     <button onclick="triggerUpload('${slot.id}')" class="flex-1 pill-btn !py-2 !text-xs">ถ่ายใหม่</button>
                     <button onclick="shareSingleImage('${slot.id}','${slot.badge}')" class="flex-1 pill-btn !py-2 !text-xs !bg-emerald-500/20 !border-emerald-400/35 !text-emerald-200">แชร์รูปนี้</button>
                 </div>
+                ${useAi ? `
+                <button onclick="openCheckRights('${category}')" class="w-full mt-2 pill-btn pill-blue !py-2.5 !text-xs flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i> เช็กสิทธิ (เปิดเว็บ สธ. + Copy เลข)
+                </button>
+                ` : ''}
             ` : `
                 <button onclick="triggerUpload('${slot.id}')" class="w-full py-5 border border-dashed border-white/20 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] text-xs text-slate-300 font-medium transition active:scale-[0.98]">
                     <i class="fa-solid ${useAi ? 'fa-wand-magic-sparkles text-amber-300' : 'fa-camera text-slate-400'} mr-1.5"></i>
